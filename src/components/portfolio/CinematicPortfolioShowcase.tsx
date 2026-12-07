@@ -478,7 +478,7 @@ export function CinematicPortfolioShowcase(): JSX.Element {
       {/* ─── PINNED FULL-SCREEN STAGE ─── */}
       <div
         ref={pinnedStageRef}
-        className="relative h-screen w-full overflow-hidden bg-[#050505] select-none"
+        className="relative h-[100dvh] w-full overflow-hidden bg-[#050505] select-none"
       >
         {/* ─── BACKGROUND AMBIENT GLOW SYSTEM ─── */}
         {SHOWCASE_PROJECTS.map((proj, idx) => (
@@ -494,10 +494,10 @@ export function CinematicPortfolioShowcase(): JSX.Element {
 
         {/* ─── PHASE 03 VERTICAL ORANGE LIGHT BEAM ─── */}
         <div
-          className="amron-orange-beam pointer-events-none absolute left-6 sm:left-10 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#F97316] to-transparent opacity-0 shadow-[0_0_15px_#F97316]"
+          className="amron-orange-beam pointer-events-none absolute left-4 sm:left-10 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#F97316] to-transparent opacity-0 shadow-[0_0_15px_#F97316]"
         />
 
-        {/* ─── ENLARGED BLURRED BACKGROUND IMAGES (Atmospheric Aura Layer - Matching Image 1) ─── */}
+        {/* ─── ENLARGED BLURRED BACKGROUND IMAGES (Atmospheric Aura Layer) ─── */}
         <div
           ref={bgWrapperRef}
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden will-change-transform"
@@ -525,22 +525,22 @@ export function CinematicPortfolioShowcase(): JSX.Element {
           ))}
         </div>
 
-        {/* ─── SUBTLE AMBIENT TINT & SOFT PERIMETER VIGNETTE (Matching Image 1) ─── */}
+        {/* ─── SUBTLE AMBIENT TINT & SOFT PERIMETER VIGNETTE ─── */}
         <div className="pointer-events-none absolute inset-0 bg-black/35" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(5,5,5,0.7)_100%)]" />
 
         {/* ─── FOREGROUND PRESENTATION IMAGES (3-Card Carousel: Top, Center, Bottom) ─── */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-4 sm:px-8">
           {SHOWCASE_PROJECTS.map((proj, idx) => {
             const maxWidthStyle =
               proj.aspect === "mobile"
-                ? "max-w-[300px] sm:max-w-[420px] md:max-w-[480px] lg:max-w-[520px]"
-                : "max-w-[350px] sm:max-w-[480px] md:max-w-[560px] lg:max-w-[620px]";
+                ? "max-w-[calc(100vw-2rem)] sm:max-w-[440px] lg:max-w-[380px] xl:max-w-[440px] 2xl:max-w-[520px]"
+                : "max-w-[calc(100vw-2rem)] sm:max-w-[520px] lg:max-w-[400px] xl:max-w-[460px] 2xl:max-w-[540px]";
 
             return (
               <div
                 key={`fg-${proj.id}`}
-                className={`project-fg-${idx} absolute w-full ${maxWidthStyle} px-4 flex items-center justify-center will-change-transform`}
+                className={`project-fg-${idx} absolute w-full ${maxWidthStyle} flex items-center justify-center will-change-transform`}
                 style={{
                   transformOrigin: "center center",
                   opacity: idx === 0 ? 1 : idx === 1 ? 0.85 : 0,
@@ -555,17 +555,16 @@ export function CinematicPortfolioShowcase(): JSX.Element {
               >
                 <div
                   onClick={() => {
-                    // Clicking on a card will navigate to it if it's currently queued as preview
                     if (activeProjectIndexRef.current !== idx) {
                       scrollToProject(idx);
                     }
                   }}
-                  className="relative w-full max-h-[38vh] sm:max-h-[44vh] rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_25px_65px_rgba(0,0,0,0.85),0_10px_25px_rgba(0,0,0,0.6)] cursor-pointer pointer-events-auto transition-transform hover:scale-[1.01] flex items-center justify-center"
+                  className="relative w-fit max-w-full rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_25px_65px_rgba(0,0,0,0.85),0_10px_25px_rgba(0,0,0,0.6)] cursor-pointer pointer-events-auto transition-transform hover:scale-[1.01] flex items-center justify-center"
                 >
                   <img
                     src={proj.image}
                     alt={proj.name}
-                    className="w-full h-auto max-h-[38vh] sm:max-h-[44vh] object-contain block select-none pointer-events-auto"
+                    className="w-auto max-w-full max-h-[28vh] sm:max-h-[31vh] lg:max-h-[42vh] h-auto object-contain block select-none pointer-events-auto"
                     draggable={false}
                   />
                 </div>
@@ -574,10 +573,10 @@ export function CinematicPortfolioShowcase(): JSX.Element {
           })}
         </div>
 
-        {/* ─── TOP-LEFT CORNER: CYBER-GOTHIC SPARK EMBLEM (Matching Image 1, cleared below navbar) ─── */}
-        <div className="absolute top-16 left-6 sm:top-20 sm:left-12 z-40 select-none pointer-events-none">
+        {/* ─── TOP-LEFT CORNER: CYBER-GOTHIC SPARK EMBLEM (Cleared below fixed Navbar) ─── */}
+        <div className="absolute top-14 left-4 sm:top-20 sm:left-10 lg:left-12 z-40 select-none pointer-events-none">
           <svg
-            className="w-10 h-10 sm:w-12 sm:h-12 text-white filter drop-shadow-[0_0_12px_rgba(255,255,255,0.45)]"
+            className="w-7 h-7 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-white filter drop-shadow-[0_0_12px_rgba(255,255,255,0.45)]"
             viewBox="0 0 100 100"
             fill="none"
             stroke="currentColor"
@@ -597,16 +596,16 @@ export function CinematicPortfolioShowcase(): JSX.Element {
           </svg>
         </div>
 
-        {/* ─── LEFT SIDE: PROJECT NAME (Pure White, Bold, Minimalist - Matching Image 1) ─── */}
-        <div className="absolute left-6 sm:left-10 lg:left-16 xl:left-24 top-20 sm:top-24 md:top-1/2 md:-translate-y-1/2 z-40 w-auto max-w-[85vw] md:w-[320px] lg:w-[360px] h-auto md:h-[200px] pointer-events-none flex flex-col justify-center">
+        {/* ─── LEFT/TOP: PROJECT NAME (Stacked above card on Mobile & Tablet <1024px, Left column on Desktop >=1024px) ─── */}
+        <div className="absolute left-4 right-4 top-[19.5%] sm:top-[19.5%] lg:right-auto lg:left-6 xl:left-10 2xl:left-16 lg:top-1/2 lg:-translate-y-1/2 z-40 lg:w-[275px] xl:w-[345px] 2xl:w-[420px] h-14 sm:h-16 lg:h-[200px] pointer-events-none flex flex-col justify-center">
           {SHOWCASE_PROJECTS.map((proj, idx) => (
             <div
               key={`title-${proj.id}`}
-              className={`project-title-${idx} absolute inset-0 flex flex-col justify-center will-change-transform`}
+              className={`project-title-${idx} absolute inset-0 flex flex-col justify-center items-center lg:items-start text-center lg:text-left will-change-transform`}
               style={{ opacity: idx === 0 ? 1 : 0, visibility: idx === 0 ? "visible" : "hidden" }}
             >
-              <div className="overflow-hidden py-1">
-                <h2 className="reveal-line font-syne text-xl sm:text-2xl md:text-4xl lg:text-[40px] font-bold tracking-tight text-white uppercase leading-[1.08] will-change-transform drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+              <div className="overflow-y-clip overflow-x-visible py-0.5 sm:py-1 w-full">
+                <h2 className="reveal-line font-syne text-[clamp(1rem,4.3vw,1.3rem)] sm:text-2xl lg:text-[21px] xl:text-[26px] 2xl:text-[32px] font-bold tracking-tight text-white uppercase leading-[1.12] will-change-transform drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
                   {proj.name}
                 </h2>
               </div>
@@ -614,27 +613,27 @@ export function CinematicPortfolioShowcase(): JSX.Element {
           ))}
         </div>
 
-        {/* ─── RIGHT SIDE: EDITORIAL DESCRIPTION & CIRCULAR ORBIT BADGE (Matching Image 1) ─── */}
-        <div className="hidden md:block absolute right-6 sm:right-10 lg:right-16 xl:right-24 top-1/2 -translate-y-1/2 z-40 w-[260px] lg:w-[320px] h-[240px] pointer-events-none">
+        {/* ─── RIGHT/BOTTOM: EDITORIAL DESCRIPTION & CIRCULAR ORBIT BADGE ─── */}
+        <div className="absolute left-4 right-4 top-[66%] sm:top-[68%] lg:left-auto lg:right-6 xl:right-10 2xl:right-16 lg:top-1/2 lg:-translate-y-1/2 z-40 lg:w-[230px] xl:w-[260px] 2xl:w-[310px] h-24 sm:h-28 lg:h-[240px] pointer-events-none">
           {SHOWCASE_PROJECTS.map((proj, idx) => (
             <div
               key={`desc-${proj.id}`}
-              className={`project-desc-${idx} absolute inset-0 flex flex-col justify-center will-change-transform`}
+              className={`project-desc-${idx} absolute inset-0 flex flex-col justify-start lg:justify-center items-center lg:items-start text-center lg:text-left will-change-transform`}
               style={{ opacity: idx === 0 ? 1 : 0, visibility: idx === 0 ? "visible" : "hidden" }}
             >
-              {/* Description Paragraph (Left-Aligned within Column) */}
-              <div className="overflow-hidden py-1">
-                <p className="reveal-line text-xs sm:text-[13px] font-normal leading-[1.7] text-white/90 will-change-transform drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]">
+              {/* Description Paragraph */}
+              <div className="overflow-y-clip overflow-x-visible py-0.5 lg:py-1 max-w-lg lg:max-w-none">
+                <p className="reveal-line text-[11px] sm:text-xs xl:text-[13px] font-normal leading-[1.55] lg:leading-[1.7] text-white/90 will-change-transform drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)] line-clamp-2 lg:line-clamp-none">
                   {proj.description}
                 </p>
               </div>
 
-              {/* Circular Orbit Number Badge (Matching Image 1) */}
-              <div className="overflow-hidden py-1 mt-6">
-                <div className="reveal-line flex items-center will-change-transform">
-                  <div className="w-12 h-12 rounded-full border border-white/45 flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+              {/* Circular Orbit Number Badge */}
+              <div className="overflow-hidden py-0.5 lg:py-1 mt-2 sm:mt-2.5 lg:mt-6">
+                <div className="reveal-line flex items-center justify-center lg:justify-start will-change-transform">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-12 lg:h-12 rounded-full border border-white/45 flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.1)]">
                     <span
-                      className="text-lg sm:text-xl font-light text-white italic tracking-wider select-none pl-0.5"
+                      className="text-sm sm:text-base lg:text-xl font-light text-white italic tracking-wider select-none pl-0.5"
                       style={{ fontFamily: "var(--font-bodoni-72), 'Bodoni MT', 'Didot', Georgia, serif" }}
                     >
                       0{idx + 1}
@@ -648,11 +647,11 @@ export function CinematicPortfolioShowcase(): JSX.Element {
 
         {/* ─── PHASE 10: FINAL ENDING SECTION (White Statement Bottom-Center) ─── */}
         <div
-          className="final-statement-wrap pointer-events-none absolute bottom-20 sm:bottom-28 left-0 right-0 z-40 px-4 sm:px-12 flex flex-col items-center justify-center text-center opacity-0"
+          className="final-statement-wrap pointer-events-none absolute bottom-14 sm:bottom-24 left-0 right-0 z-40 px-4 sm:px-12 flex flex-col items-center justify-center text-center opacity-0"
         >
           <div className="max-w-4xl mx-auto">
             <h1
-              className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white leading-[1.25]"
+              className="text-[clamp(1.25rem,5.4vw,2.1rem)] sm:text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white leading-[1.25]"
               style={{
                 fontFamily: "var(--font-bodoni-72), 'Bodoni MT', 'Didot', Georgia, serif",
                 textShadow: "0 0 35px rgba(255,255,255,0.45), 0 0 70px rgba(255,255,255,0.2)",
@@ -669,34 +668,9 @@ export function CinematicPortfolioShowcase(): JSX.Element {
                 </span>
               ))}
             </h1>
-            <div className="mt-3 sm:mt-4 font-mono text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em] uppercase text-neutral-300 opacity-80">
+            <div className="mt-3 sm:mt-4 font-mono text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] uppercase text-neutral-300 opacity-80">
               DIGITAL ATELIER // BOUNTY BYTES AI STUDIOS
             </div>
-          </div>
-        </div>
-
-        {/* ─── BOTTOM: HORIZONTAL TELEMETRY BAR (Matching Image 1 meermohsin.me layout) ─── */}
-        <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 z-40 px-4 sm:px-16 flex items-center justify-between font-mono text-[8px] sm:text-[11px] tracking-[0.18em] sm:tracking-[0.32em] uppercase text-white/50 select-none pointer-events-none">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-[10px] sm:text-xs text-white/40">✕</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span>TENSION</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-white/30 text-[10px] sm:text-xs">✕</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-white/85 font-semibold tracking-[0.25em] sm:tracking-[0.38em]">IMMERSION</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-white/30 text-[10px] sm:text-xs">✕</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span>IMPACT</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-[10px] sm:text-xs text-white/40">✕</span>
           </div>
         </div>
       </div>

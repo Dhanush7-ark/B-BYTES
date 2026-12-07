@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Sparkles } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -100,7 +99,7 @@ export function CinematicGreenSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative w-full min-h-[140vh] sm:min-h-[160vh] flex flex-col justify-center items-center overflow-hidden bg-[#aaca31] select-none"
+      className="relative w-full min-h-[100dvh] md:min-h-[130vh] lg:min-h-[160vh] flex flex-col justify-center items-center overflow-hidden bg-[#aaca31] select-none"
       style={{
         backgroundColor: "#aaca31",
         visibility: isVisible ? "visible" : "hidden",
@@ -111,7 +110,7 @@ export function CinematicGreenSection() {
         {/* Top Hanging Flame Claws (Inverted - Transitions from black into #aaca31 green) */}
         <div
           ref={topFlameRef}
-          className="absolute top-0 left-0 w-full h-[30vh] sm:h-[38vh] md:h-[44vh] overflow-hidden opacity-100 pointer-events-none transform-gpu will-change-transform"
+          className="absolute top-0 left-0 w-full h-[24vh] sm:h-[38vh] md:h-[44vh] overflow-hidden opacity-100 pointer-events-none transform-gpu will-change-transform"
         >
           <img
             src="/fire-green.gif"
@@ -120,16 +119,16 @@ export function CinematicGreenSection() {
             loading="eager"
           />
           {/* Seamless feathering gradient overlay to eliminate any horizontal boundary line */}
-          <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#aaca31] via-[#aaca31]/80 to-transparent pointer-events-none z-10" />
+          <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-28 bg-gradient-to-t from-[#aaca31] via-[#aaca31]/80 to-transparent pointer-events-none z-10" />
         </div>
 
         {/* Bottom Rising Flame Hands (Upright - Transitions from #aaca31 green into black below) */}
         <div
           ref={bottomFlameRef}
-          className="absolute bottom-0 left-0 w-full h-[30vh] sm:h-[38vh] md:h-[44vh] overflow-hidden opacity-100 pointer-events-none transform-gpu will-change-transform"
+          className="absolute bottom-0 left-0 w-full h-[24vh] sm:h-[38vh] md:h-[44vh] overflow-hidden opacity-100 pointer-events-none transform-gpu will-change-transform"
         >
           {/* Seamless feathering gradient overlay to eliminate any horizontal boundary line */}
-          <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-[#aaca31] via-[#aaca31]/80 to-transparent pointer-events-none z-10" />
+          <div className="absolute top-0 left-0 right-0 h-20 sm:h-28 bg-gradient-to-b from-[#aaca31] via-[#aaca31]/80 to-transparent pointer-events-none z-10" />
           <img
             src="/fire-green.gif"
             alt="Green Flame Bottom"
@@ -140,24 +139,19 @@ export function CinematicGreenSection() {
       </div>
 
       {/* ─── FOREGROUND EDITORIAL CONTENT (HIGH CONTRAST ON #aaca31 GREEN) ─── */}
-      <div className="relative z-30 w-full flex flex-col justify-center items-center min-h-[140vh] sm:min-h-[160vh] py-16 px-6 sm:px-12 lg:px-20 pointer-events-none">
+      <div className="relative z-30 w-full flex flex-col justify-center items-center min-h-[100dvh] md:min-h-[130vh] lg:min-h-[160vh] py-12 sm:py-16 px-4 sm:px-12 lg:px-20 pointer-events-none">
         
         {/* Center Floating Editorial Copy (Isolated with generous spacing - Bold high-contrast black typography) */}
         <div
           ref={textRef}
-          className="w-full max-w-4xl mx-auto text-center my-auto py-20 sm:py-28 md:py-36 flex flex-col items-center pointer-events-auto transform-gpu will-change-transform"
+          className="w-full max-w-4xl mx-auto text-center my-auto py-16 sm:py-24 lg:py-36 flex flex-col items-center pointer-events-auto transform-gpu will-change-transform"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black text-[11px] font-mono text-[#aaca31] mb-6 shadow-lg">
-            <Sparkles className="w-3 h-3 text-[#aaca31]" />
-            <span className="tracking-[0.25em] uppercase text-[#aaca31]">BEYOND DETERMINISTIC WORKFLOWS</span>
-          </div>
-
           <h2
-            className="font-syne font-black uppercase text-black tracking-tight leading-[1.03] text-4xl sm:text-6xl md:text-7xl lg:text-[84px] mb-6"
+            className="font-syne font-black uppercase text-black tracking-tight leading-[1.05] text-[clamp(1.65rem,7vw,5.25rem)] mb-5 sm:mb-6 max-w-full"
           >
             ORGANIC VELOCITY.{" "}
             <span
-              className="text-black block sm:inline font-serif-italic font-normal"
+              className="text-black block sm:inline font-serif-italic font-normal mt-1 sm:mt-0"
               style={{
                 fontFamily: 'var(--font-bodoni-72), "ITC Bodoni 72", Georgia, serif',
                 fontStyle: "italic",
@@ -167,7 +161,7 @@ export function CinematicGreenSection() {
             </span>
           </h2>
 
-          <p className="text-base sm:text-lg lg:text-xl text-black/90 font-medium leading-relaxed max-w-2xl text-balance">
+          <p className="text-sm sm:text-lg lg:text-xl text-black/90 font-medium leading-relaxed max-w-2xl text-balance px-2 sm:px-0">
             Watch the handoffs dissolve into continuous execution. When machines coordinate autonomously, latency approaches zero and operations evolve organically.
           </p>
         </div>

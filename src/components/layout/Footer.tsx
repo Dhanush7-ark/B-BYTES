@@ -52,8 +52,8 @@ export function Footer() {
       
       {/* ─── 1. GREEN FLAME ANIMATION (RISING DRAMATICALLY UP AT BASE OF FOOTER) ─── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute bottom-0 left-0 w-full h-[65vh] min-h-[420px] overflow-hidden opacity-75 transform-gpu">
-          <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-[#050505] to-transparent pointer-events-none z-10" />
+        <div className="absolute bottom-0 left-0 w-full h-[45vh] min-h-[280px] sm:h-[65vh] sm:min-h-[420px] overflow-hidden opacity-75 transform-gpu">
+          <div className="absolute top-0 left-0 right-0 h-28 sm:h-40 bg-gradient-to-b from-[#050505] to-transparent pointer-events-none z-10" />
           <img
             src="/fire-green.gif"
             alt="Green Flame Atmosphere"
@@ -71,7 +71,7 @@ export function Footer() {
 
       {/* ─── 4. SUBTLE RADIAL GLOW & LIGHT TRAILS ─── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-[1]">
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[350px] bg-[radial-gradient(ellipse,rgba(178,210,52,0.15),transparent_70%)] blur-[100px]" />
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[90vw] max-w-[900px] h-[350px] bg-[radial-gradient(ellipse,rgba(178,210,52,0.15),transparent_70%)] blur-[100px]" />
         <div className="absolute left-1/4 bottom-0 w-px h-64 bg-gradient-to-t from-[#B2D234]/25 to-transparent" />
         <div className="absolute right-1/4 bottom-0 w-px h-64 bg-gradient-to-t from-[#B2D234]/20 to-transparent" />
       </div>
@@ -79,9 +79,9 @@ export function Footer() {
       <div className="relative max-w-7xl mx-auto z-10">
         
         {/* Top Status Strip */}
-        <div className="flex items-center justify-between pb-8 mb-12 border-b border-white/10 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 sm:pb-8 sm:mb-12 border-b border-white/10 select-none">
           {/* Left: Barcode Equalizer with Label */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="flex items-end gap-[2.5px] h-4">
               {equalizerBars.map((bar) => (
                 <span
@@ -94,46 +94,46 @@ export function Footer() {
                 />
               ))}
             </div>
-            <span className="font-mono text-[10px] tracking-[0.25em] text-[#B2D234] uppercase font-semibold">
+            <span className="font-mono text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.25em] text-[#B2D234] uppercase font-semibold whitespace-nowrap">
               AUDIO TELEMETRY
             </span>
           </div>
 
           {/* Right: Online Status Badge */}
-          <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/90 border border-[#B2D234]/40 shadow-[0_0_15px_rgba(0,0,0,0.95)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B2D234] shadow-[0_0_8px_#B2D234] animate-pulse" />
-            <span className="text-[11px] text-white font-mono tracking-wider font-semibold">
+          <div className="flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-black/90 border border-[#B2D234]/40 shadow-[0_0_15px_rgba(0,0,0,0.95)] whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#B2D234] shadow-[0_0_8px_#B2D234] animate-pulse shrink-0" />
+            <span className="text-[10px] sm:text-[11px] text-white font-mono tracking-wider font-semibold">
               ONLINE <span className="text-[#B2D234]">&bull; Let&apos;s Connect</span>
             </span>
           </div>
         </div>
 
         {/* Main Footer Grid with High-Contrast Text */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-10 lg:gap-12 mb-16">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-8 sm:gap-10 lg:gap-12 mb-12 sm:mb-16">
           
-          {/* Brand Column (Col 1 & 2 on mobile) */}
-          <div className="col-span-2 flex flex-col justify-between">
+          {/* Brand Column */}
+          <div className="col-span-2 sm:col-span-3 md:col-span-2 flex flex-col justify-between">
             <div>
               {/* Logo */}
-              <div className="flex items-center gap-3 mb-5">
+              <div className="flex items-center gap-3 mb-4 sm:mb-5">
                 <img
                   src="/logo.png"
                   alt="Bounty Bytes AI Studios"
-                  className="h-10 sm:h-12 w-auto object-contain filter drop-shadow-[0_0_15px_rgba(178,210,52,0.5)]"
+                  className="h-9 sm:h-12 w-auto object-contain filter drop-shadow-[0_0_15px_rgba(178,210,52,0.5)]"
                 />
               </div>
 
-              <p className="text-sm text-neutral-200 max-w-sm leading-relaxed mb-6 font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+              <p className="text-xs sm:text-sm text-neutral-200 max-w-sm leading-relaxed mb-5 sm:mb-6 font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
                 Next-generation 3D interactive web experiences engineered with cutting-edge visual technologies, GSAP motion, and WebGL kinetic shaders.
               </p>
 
               {/* Status Indicator */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0a0f05]/95 border border-[#B2D234]/40 text-xs font-mono text-white shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
-                <span className="relative flex h-2 w-2">
+              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#0a0f05]/95 border border-[#B2D234]/40 text-[10px] sm:text-xs font-mono text-white shadow-[0_4px_16px_rgba(0,0,0,0.9)] max-w-full">
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B2D234] opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#B2D234]" />
                 </span>
-                <span className="font-medium">All systems operational • 99.98% uptime</span>
+                <span className="font-medium truncate">All systems operational • 99.98% uptime</span>
               </div>
             </div>
 
@@ -232,12 +232,12 @@ export function Footer() {
         </div>
 
         {/* Bottom Sub-Footer Bar */}
-        <div className="pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-neutral-200">
+        <div className="pt-6 sm:pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] sm:text-xs font-mono text-neutral-200 text-center sm:text-left">
           <div className="font-medium drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
             &copy; {new Date().getFullYear()} Bounty Bytes AI Studios. All rights reserved.
           </div>
 
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2 sm:gap-6">
             {legalLinks.map((link) => (
               <a
                 key={link.label}
