@@ -1,21 +1,6 @@
 "use client";
 
 export function Footer() {
-  const equalizerBars = [
-    { id: 1, dur: "0.8s", h: "16px" },
-    { id: 2, dur: "1.15s", h: "24px" },
-    { id: 3, dur: "0.7s", h: "12px" },
-    { id: 4, dur: "1.3s", h: "28px" },
-    { id: 5, dur: "0.9s", h: "18px" },
-    { id: 6, dur: "1.2s", h: "14px" },
-    { id: 7, dur: "0.65s", h: "26px" },
-    { id: 8, dur: "1.05s", h: "16px" },
-    { id: 9, dur: "0.75s", h: "22px" },
-    { id: 10, dur: "1.1s", h: "14px" },
-    { id: 11, dur: "0.85s", h: "23px" },
-    { id: 12, dur: "1.0s", h: "20px" },
-  ];
-
   const productLinks = [
     { label: "Visual Canvas", href: "#workflow" },
     { label: "Integrations (240+)", href: "#product" },
@@ -77,36 +62,6 @@ export function Footer() {
       </div>
 
       <div className="relative max-w-7xl mx-auto z-10">
-        
-        {/* Top Status Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 sm:pb-8 sm:mb-12 border-b border-white/10 select-none">
-          {/* Left: Barcode Equalizer with Label */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="flex items-end gap-[2.5px] h-4">
-              {equalizerBars.map((bar) => (
-                <span
-                  key={bar.id}
-                  className="w-[2px] bg-[#B2D234] rounded-full shadow-[0_0_6px_rgba(178,210,52,0.85)]"
-                  style={{
-                    height: bar.h,
-                    animation: `greenEqualizerPulse ${bar.dur} ease-in-out infinite alternate`,
-                  }}
-                />
-              ))}
-            </div>
-            <span className="font-mono text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.25em] text-[#B2D234] uppercase font-semibold whitespace-nowrap">
-              AUDIO TELEMETRY
-            </span>
-          </div>
-
-          {/* Right: Online Status Badge */}
-          <div className="flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-black/90 border border-[#B2D234]/40 shadow-[0_0_15px_rgba(0,0,0,0.95)] whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B2D234] shadow-[0_0_8px_#B2D234] animate-pulse shrink-0" />
-            <span className="text-[10px] sm:text-[11px] text-white font-mono tracking-wider font-semibold">
-              ONLINE <span className="text-[#B2D234]">&bull; Let&apos;s Connect</span>
-            </span>
-          </div>
-        </div>
 
         {/* Main Footer Grid with High-Contrast Text */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-8 sm:gap-10 lg:gap-12 mb-12 sm:mb-16">

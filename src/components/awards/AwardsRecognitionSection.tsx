@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as THREE from "three";
-import { ChevronLeft, ChevronRight, Award, ExternalLink, Compass } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -992,7 +992,7 @@ export function AwardsRecognitionSection() {
       ═══════════════════════════════════════════════════════════════════ */}
       <div
         ref={stageRef}
-        className="w-full h-[100dvh] overflow-hidden flex flex-col justify-between items-center bg-[#000000] relative"
+        className="w-full h-[100dvh] overflow-hidden flex flex-col justify-end items-center bg-[#000000] relative"
       >
         {/* ─── LAYER A: THREE.JS LIVE 3D TILES, CIRCULAR BLACK WALL & CAMERA ─── */}
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -1008,27 +1008,6 @@ export function AwardsRecognitionSection() {
             className="w-full h-full block"
             style={{ width: "100%", height: "100%" }}
           />
-        </div>
-
-        {/* ─── LAYER B: TOP RECOGNITIONS LEDGER BAR (Cleared below Fixed Navbar) ─── */}
-        <div className="relative z-30 w-full max-w-7xl mx-auto pt-16 sm:pt-20 px-4 sm:px-12 flex items-center justify-between gap-2 pointer-events-auto">
-          <div className="flex items-center gap-3 sm:gap-10 font-mono text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest text-neutral-400">
-            <span className="hidden xs:inline sm:inline">July 1, 2026</span>
-            <span className="hidden sm:inline">June 14, 2026</span>
-            <span className="text-[#B2D234] font-semibold flex items-center gap-1.5 whitespace-nowrap">
-              <Award className="w-3.5 h-3.5 text-[#B2D234] shrink-0" />
-              <span>BOUNTY HONORS</span>
-            </span>
-            <span className="hidden sm:inline">May 22, 2026</span>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 font-mono text-[10px] sm:text-[11px] text-neutral-400">
-            <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-[#101704]/90 border border-[#B2D234]/50 text-[#B2D234] text-[9px] sm:text-[10px] flex items-center gap-1.5 shadow-[0_0_12px_rgba(178,210,52,0.25)] whitespace-nowrap">
-              <Compass className="w-3 h-3 text-[#B2D234] animate-spin shrink-0" style={{ animationDuration: "12s" }} />
-              <span className="hidden sm:inline">CIRCULAR BLACK ROTUNDA // 4 AWARDS</span>
-              <span className="sm:hidden">ROTUNDA // 4 AWARDS</span>
-            </span>
-          </div>
         </div>
 
         {/* ─── LAYER C: 3D CERTIFICATE CARDS (GRAND PROMINENT SIZE) ─── */}
@@ -1195,67 +1174,6 @@ export function AwardsRecognitionSection() {
             <div className="absolute top-0 right-0 w-[200%] h-full flex flex-col items-center justify-center px-4 pb-12 sm:pb-8">
               {splitDoorContent}
             </div>
-          </div>
-        </div>
-
-        {/* ─── LAYER E: BOTTOM CONTROLLER & NAVIGATION PILL ─── */}
-        <div className="relative z-50 w-full pb-3 sm:pb-4 pt-2 sm:pt-3 px-4 sm:px-12 flex flex-col sm:flex-row items-center justify-between border-t border-white/5 font-mono text-[10px] sm:text-xs text-neutral-400 pointer-events-auto gap-2.5 sm:gap-3">
-          <div className="flex items-center gap-4 sm:gap-8">
-            <div className="flex items-center gap-2">
-              <span className="text-[#B2D234] font-bold text-sm">+</span>
-              <span className="tracking-wider">TENSION</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[#B2D234] font-bold text-sm">+</span>
-              <span className="tracking-wider">IMMERSION</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[#B2D234] font-bold text-sm">+</span>
-              <span className="tracking-wider">IMPACT</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => scrollToCard(Math.max(0, activeCardIndex - 1))}
-              disabled={activeCardIndex === 0}
-              aria-label="Previous Award"
-              className="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center bg-black/60 text-white disabled:opacity-30 hover:border-[#B2D234] hover:text-[#B2D234] transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-
-            <div className="flex items-center gap-2">
-              {certificates.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => scrollToCard(idx)}
-                  aria-label={`Fly camera close to card ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === activeCardIndex
-                      ? "w-8 bg-[#B2D234] shadow-[0_0_10px_#B2D234]"
-                      : "w-2 bg-neutral-700 hover:bg-neutral-500"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              onClick={() =>
-                scrollToCard(Math.min(certificates.length - 1, activeCardIndex + 1))
-              }
-              disabled={activeCardIndex === certificates.length - 1}
-              aria-label="Next Award"
-              className="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center bg-black/60 text-white disabled:opacity-30 hover:border-[#B2D234] hover:text-[#B2D234] transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-
-            <span className="hidden md:inline font-mono text-[10px] text-neutral-500 ml-2">
-              SCROLL TO FLY // CIRCULAR ROTUNDA
-            </span>
           </div>
         </div>
       </div>
