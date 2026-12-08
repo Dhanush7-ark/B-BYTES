@@ -2,7 +2,6 @@
 
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Sparkles, Activity, ShieldCheck, ArrowDown, Compass, Palette, Code2, Rocket } from "lucide-react";
 import { CinematicPhoenixBeamCanvas } from "./CinematicPhoenixBeamCanvas";
 
 export function StepOfWorkSection() {
@@ -22,20 +21,20 @@ export function StepOfWorkSection() {
     <section
       ref={sectionRef}
       id="step-of-work"
-      className="step-of-work relative w-full min-h-[320vh] bg-[#000000] text-neutral-100 select-none overflow-hidden"
+      className="step-of-work relative w-full min-h-fit lg:min-h-[320vh] bg-[#000000] text-neutral-100 select-none overflow-hidden"
     >
       {/* Target anchor for "How it works" navbar link */}
       <div id="workflow" className="absolute -top-12" />
 
       {/* ═══════════════════════════════════════════════════════════════════
-          LAYER A: FULL-WIDTH STRETCHED CINEMATIC IMAGE & AMBIENT AURA
-          (FITS SIDES COMPLETELY 100vw, EXTENDS LONG DOWN THE 3 SECTIONS)
+          LAYER A: FULL-WIDTH CINEMATIC PHOENIX BEAM & AMBIENT AURA
+          (Mobile & Tablet preserve full wingspan edge-to-edge without cropping!)
       ═══════════════════════════════════════════════════════════════════ */}
       <div className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden">
         
         {/* Full-Width Radial Volumetric Radiance */}
         <div
-          className="absolute inset-0 w-screen min-w-full h-full pointer-events-none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
           style={{
             background:
               "radial-gradient(ellipse 100% 80% at 50% 65%, rgba(178, 210, 52, 0.25) 0%, rgba(178, 210, 52, 0.07) 45%, rgba(178, 210, 52, 0.02) 75%, transparent 100%)",
@@ -43,29 +42,35 @@ export function StepOfWorkSection() {
           }}
         />
 
-        {/* Base Static High-Fidelity Phoenix Beam Pillar (Instant Load & Zero Lag) */}
+        {/* Mobile & Tablet Laser Pillar Continuation (Connects vertical beam smoothly from top down to full-width Phoenix) */}
+        <div className="lg:hidden absolute top-0 bottom-[18%] left-1/2 -translate-x-1/2 pointer-events-none flex justify-center">
+          <div className="w-[3px] h-full bg-gradient-to-b from-transparent via-[#B2D234]/85 to-[#D8FF38]" style={{ boxShadow: "0 0 18px #B2D234, 0 0 42px rgba(178,210,52,0.75)" }} />
+          <div className="absolute inset-y-0 w-16 sm:w-24 bg-[radial-gradient(ellipse_at_center,rgba(178,210,52,0.35),transparent_70%)] blur-xl" />
+        </div>
+
+        {/* Base Static High-Fidelity Phoenix Beam Pillar */}
         <img
           src="/phoenix-beam-pillar.png"
           alt="Cinematic Green Phoenix in Vertical Light Beam"
-          className="absolute top-0 left-0 w-screen min-w-full h-full object-cover object-bottom select-none pointer-events-none filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
+          className="absolute bottom-0 lg:top-0 left-0 w-full h-auto lg:h-full object-contain lg:object-cover object-bottom select-none pointer-events-none filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
           style={{
             mixBlendMode: "screen",
           }}
         />
 
-        {/* ─── HARDWARE WEBGL: REAL-TIME IN-PLACE WING FLAP & FLUID SMOKE DYNAMICS ─── */}
+        {/* ─── HARDWARE WEBGL: REAL-TIME FLUID SMOKE DYNAMICS ─── */}
         <CinematicPhoenixBeamCanvas
-          className="absolute top-0 left-0 w-screen min-w-full h-full object-cover object-bottom select-none pointer-events-none filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
+          className="absolute bottom-0 lg:top-0 left-0 w-full h-auto lg:h-full object-contain lg:object-cover object-bottom select-none pointer-events-none filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
           style={{
             mixBlendMode: "screen",
           }}
         />
 
         {/* Full-Width Soft Floor Ambient Glow & Reactive Ground Smoke (Travels Up/Down with Scroll) */}
-        <div className="absolute bottom-[2vh] sm:bottom-[4vh] left-0 right-0 w-screen min-w-full flex flex-col items-center pointer-events-none z-12 overflow-visible">
+        <div className="absolute bottom-[2vh] sm:bottom-[4vh] left-0 right-0 w-full flex flex-col items-center pointer-events-none z-12 overflow-visible">
           {/* Base Floor Radiance */}
           <div
-            className="w-screen min-w-full h-[220px]"
+            className="w-full h-[160px] sm:h-[220px]"
             style={{
               background:
                 "radial-gradient(ellipse 95% 70% at 50% 100%, rgba(178, 210, 52, 0.4) 0%, rgba(178, 210, 52, 0.1) 45%, transparent 80%)",
@@ -73,14 +78,14 @@ export function StepOfWorkSection() {
             }}
           />
 
-          {/* Layer 1: Reactive Floating Ground Smoke (Travels Upward when scrolling down, Downward when scrolling up) */}
+          {/* Layer 1: Reactive Floating Ground Smoke */}
           <motion.div
             style={{
               y: groundSmokeY,
               scale: groundSmokeScale,
               opacity: groundSmokeOpacity,
             }}
-            className="absolute bottom-4 w-screen min-w-full h-[280px] pointer-events-none"
+            className="absolute bottom-4 w-full h-[200px] sm:h-[280px] pointer-events-none"
           >
             <div
               className="w-full h-full"
@@ -92,13 +97,13 @@ export function StepOfWorkSection() {
             />
           </motion.div>
 
-          {/* Layer 2: Deeper Mist Tendrils (Faster Parallax Travel) */}
+          {/* Layer 2: Deeper Mist Tendrils */}
           <motion.div
             style={{
               y: groundSmokeY2,
               opacity: groundSmokeOpacity,
             }}
-            className="absolute bottom-8 w-screen min-w-full h-[200px] pointer-events-none"
+            className="absolute bottom-8 w-full h-[160px] sm:h-[200px] pointer-events-none"
           >
             <div
               className="w-full h-full"
@@ -113,58 +118,27 @@ export function StepOfWorkSection() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          TOP TELEMETRY BAR
+          SECTION 01: THE VISION & DISCOVERY
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="relative z-40 w-full max-w-7xl mx-auto pt-8 px-6 sm:px-12 flex items-center justify-between pointer-events-auto">
-        {/* Chapter / Phase Indicator */}
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded-sm border border-[#B2D234]/40 flex items-center justify-center bg-[#101704]/90 backdrop-blur-md shadow-[0_0_12px_rgba(178,210,52,0.2)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B2D234] shadow-[0_0_6px_#D8FF38]" />
-          </div>
-          <div className="font-mono text-[10px] sm:text-[11px] tracking-wider text-neutral-300">
-            <span className="text-[#B2D234] font-semibold">BOUNTY</span>
-            <span className="text-neutral-500 mx-1.5">//</span>
-            <span className="text-neutral-400 hidden sm:inline">PROCESS CONTINUUM (3 LONG SCROLL SECTIONS)</span>
-            <span className="text-neutral-400 sm:hidden">PROCESS CONTINUUM</span>
-          </div>
-        </div>
-
-        <div className="hidden sm:flex items-center gap-4 font-mono text-[11px] text-neutral-400">
-          <span className="flex items-center gap-1.5 text-[#B2D234]">
-            <Activity className="w-3.5 h-3.5 text-[#B2D234] animate-pulse" />
-            <span>FULL-WIDTH FIT // 100VW</span>
-          </span>
-          <span className="text-neutral-700">•</span>
-          <span>AXIS ALIGNED</span>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════════
-          SECTION 01: THE VISION & DISCOVERY (TOP SECTION ~100VH)
-      ═══════════════════════════════════════════════════════════════════ */}
-      <div className="relative z-30 min-h-[90vh] w-full max-w-7xl mx-auto px-6 sm:px-12 pt-16 sm:pt-24 pb-16 flex flex-col justify-between">
+      <div className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-10 lg:px-12 pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-24">
         
         {/* Top Split Row: Headline on Left/Center, Narrative on Right */}
-        <div className="w-full flex flex-col lg:flex-row items-start justify-between gap-8 sm:gap-12">
+        <div className="w-full flex flex-col lg:flex-row items-start justify-between gap-6 sm:gap-12">
           {/* Main Headline (.heading-of-step-work) */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="w-full lg:max-w-2xl text-left"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101704]/90 border border-[#B2D234]/30 text-[10px] font-mono text-[#B2D234] mb-4 backdrop-blur-md">
-              <Sparkles className="w-3 h-3 text-[#B2D234]" />
-              <span>PHASE 01 // ARCHITECTURAL MASTERY</span>
-            </div>
-
-            <h2 className="heading-of-step-work text-2xl sm:text-4xl md:text-5xl lg:text-[3.2rem] font-light leading-[1.12] text-white tracking-tight">
+            <h2 className="heading-of-step-work font-syne text-xl sm:text-4xl md:text-5xl lg:text-[3.1rem] font-semibold leading-[1.15] sm:leading-[1.12] text-white tracking-tight">
               From the First Idea to the Final Frame Every Step Is Crafted to Create an Unforgettable{" "}
               <span
-                className="font-calligraphy text-[#B2D234] font-normal inline-block text-4xl sm:text-5xl md:text-6xl lg:text-[4.4rem] align-baseline ml-1"
+                className="font-serif-italic text-[#B2D234] font-normal inline-block text-2xl sm:text-[2.65rem] md:text-[3.25rem] lg:text-[3.5rem] align-baseline ml-1"
                 style={{
-                  fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
+                  fontFamily: 'var(--font-bodoni-72), "ITC Bodoni 72", Georgia, serif',
+                  fontStyle: "italic",
                   textShadow: "0 0 35px rgba(178, 210, 52, 0.7)",
                 }}
               >
@@ -177,92 +151,63 @@ export function StepOfWorkSection() {
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
-            className="w-full lg:max-w-md lg:text-right flex flex-col lg:items-end pt-2"
+            className="w-full lg:max-w-md lg:text-right flex flex-col lg:items-end pt-1 sm:pt-2"
           >
-            <div className="text-[10px] font-mono tracking-widest text-[#B2D234]/80 uppercase mb-2">
-              PHILOSOPHY // ZERO GUESSWORK
-            </div>
             <p className="para-for-stepss text-xs sm:text-sm md:text-base font-sans text-neutral-300 leading-relaxed font-light">
               Every project is approached with intention, not assumptions. Through strategy, design, and development, each stage is carefully crafted to create digital experiences that are visually striking, technically refined, and built to leave a lasting impression.
             </p>
           </motion.div>
         </div>
-
-        {/* Scroll Indicator Prompt */}
-        <div className="w-full pt-16 flex items-center justify-between border-t border-white/5 font-mono text-[11px] text-neutral-400">
-          <div className="flex items-center gap-2 text-[#B2D234]">
-            <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-            <span>SCROLL TO DESCEND THROUGH THE PROCESS</span>
-          </div>
-          <div className="hidden sm:block text-neutral-500">
-            01 VISION → 02 DIRECTION → 03 CRAFT → 04 LAUNCH
-          </div>
-        </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
           SECTION 02: THE 4 STAGGERED STEP BOXES ALONG THE EXPANDING BEAM
-          (MIDDLE SECTION ~120VH)
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="relative z-30 min-h-[130vh] w-full max-w-7xl mx-auto px-6 sm:px-12 py-16 flex flex-col justify-around gap-20 sm:gap-28">
+      <div className="relative z-30 min-h-fit lg:min-h-[130vh] w-full max-w-7xl mx-auto px-4 sm:px-10 lg:px-12 py-8 sm:py-12 lg:py-16 flex flex-col justify-around gap-6 sm:gap-12 md:gap-16 lg:gap-28">
         
         {/* Step 01: Discovery (Left Side) */}
         <motion.div
-          initial={{ opacity: 0, x: -40 }}
+          initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="w-full flex justify-start"
         >
-          <div className="max-w-sm sm:max-w-md text-left bg-[#101704]/40 backdrop-blur-md p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
-            <div className="flex items-center gap-2 mb-2">
-              <Compass className="w-4 h-4 text-[#B2D234]" />
-              <span className="font-mono text-xs text-[#B2D234] tracking-widest uppercase">
-                STEP 01 // DISCOVERY
-              </span>
-            </div>
+          <div className="w-full sm:max-w-md text-left bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
             <h3
-              className="font-calligraphy text-4xl sm:text-6xl md:text-7xl text-[#B2D234] leading-none mb-3"
+              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
               style={{
-                fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
-                textShadow: "0 0 35px rgba(178, 210, 52, 0.5)",
+                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Discovery
             </h3>
-            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-light">
+            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-normal">
               Every great story begins with understanding. We explore your vision, audience, and goals to uncover the foundation for an experience that feels authentic and unforgettable.
             </p>
           </div>
         </motion.div>
 
-        {/* Step 02: Creative Direction (Right Side, text-right) */}
+        {/* Step 02: Creative Direction (Left on Mobile, Right Side on Tablet/Desktop) */}
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
+          initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="w-full flex justify-end"
+          className="w-full flex justify-start sm:justify-end"
         >
-          <div className="max-w-sm sm:max-w-md text-right flex flex-col items-end bg-[#101704]/40 backdrop-blur-md p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-xs text-[#B2D234] tracking-widest uppercase">
-                STEP 02 // CREATIVE DIRECTION
-              </span>
-              <Palette className="w-4 h-4 text-[#B2D234]" />
-            </div>
+          <div className="w-full sm:max-w-md text-left sm:text-right flex flex-col items-start sm:items-end bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
             <h3
-              className="font-calligraphy text-4xl sm:text-6xl md:text-7xl text-[#B2D234] leading-none mb-3"
+              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
               style={{
-                fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
-                textShadow: "0 0 35px rgba(178, 210, 52, 0.5)",
+                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Creative Direction
             </h3>
-            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-light text-right">
+            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-normal text-left sm:text-right">
               Ideas take shape through thoughtful research, wireframes, visual exploration, motion concepts, and design systems. Every decision is intentional, ensuring the experience is both visually compelling and purpose-driven.
             </p>
           </div>
@@ -270,59 +215,45 @@ export function StepOfWorkSection() {
 
         {/* Step 03: Digital Craftsmanship (Left Side) */}
         <motion.div
-          initial={{ opacity: 0, x: -40 }}
+          initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="w-full flex justify-start"
         >
-          <div className="max-w-sm sm:max-w-md text-left bg-[#101704]/40 backdrop-blur-md p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
-            <div className="flex items-center gap-2 mb-2">
-              <Code2 className="w-4 h-4 text-[#B2D234]" />
-              <span className="font-mono text-xs text-[#B2D234] tracking-widest uppercase">
-                STEP 03 // DIGITAL CRAFTSMANSHIP
-              </span>
-            </div>
+          <div className="w-full sm:max-w-md text-left bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
             <h3
-              className="font-calligraphy text-4xl sm:text-6xl md:text-7xl text-[#B2D234] leading-none mb-3"
+              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
               style={{
-                fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
-                textShadow: "0 0 35px rgba(178, 210, 52, 0.5)",
+                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Digital Craftsmanship
             </h3>
-            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-light">
+            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-normal">
               With strategy and design in place, we transform concepts into immersive digital experiences. Every interaction, animation, and line of code is crafted for performance, accessibility, and lasting impact.
             </p>
           </div>
         </motion.div>
 
-        {/* Step 04: Launch & Evolution (Right Side, text-right) */}
+        {/* Step 04: Launch & Evolution (Left on Mobile, Right Side on Tablet/Desktop) */}
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
+          initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="w-full flex justify-end"
+          className="w-full flex justify-start sm:justify-end"
         >
-          <div className="max-w-sm sm:max-w-md text-right flex flex-col items-end bg-[#101704]/40 backdrop-blur-md p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-xs text-[#B2D234] tracking-widest uppercase">
-                STEP 04 // LAUNCH & EVOLUTION
-              </span>
-              <Rocket className="w-4 h-4 text-[#B2D234]" />
-            </div>
+          <div className="w-full sm:max-w-md text-left sm:text-right flex flex-col items-start sm:items-end bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
             <h3
-              className="font-calligraphy text-4xl sm:text-6xl md:text-7xl text-[#B2D234] leading-none mb-3"
+              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
               style={{
-                fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
-                textShadow: "0 0 35px rgba(178, 210, 52, 0.5)",
+                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Launch & Evolution
             </h3>
-            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-light text-right">
+            <p className="text-xs sm:text-sm font-sans text-neutral-300 leading-relaxed font-normal text-left sm:text-right">
               A successful launch is only the beginning. We monitor performance, refine the experience, and continuously evolve the product to keep it relevant, engaging, and aligned with your business goals.
             </p>
           </div>
@@ -331,40 +262,9 @@ export function StepOfWorkSection() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          SECTION 03: CINEMATIC GREEN PHOENIX ARRIVAL (BOTTOM SECTION ~100VH)
-          ARRIVING AT THE BASE OF THE GREEN PILLAR & GLOWING HORIZON FLOOR
+          SECTION 03: CINEMATIC GREEN PHOENIX ARRIVAL STAGE
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="relative z-30 min-h-[90vh] w-full max-w-7xl mx-auto px-6 sm:px-12 pb-16 flex flex-col justify-end">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
-          className="w-full flex flex-col sm:flex-row items-end justify-between gap-8 pb-10"
-        >
-          {/* Left Telemetry Accent */}
-          <div className="max-w-xs text-left font-mono text-[11px] text-neutral-400">
-            <div className="text-[#B2D234] font-semibold flex items-center gap-2 mb-1">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>STAGE // PHOENIX MONOLITH ARRIVAL</span>
-            </div>
-            <p className="text-neutral-400 leading-relaxed">
-              Where high-precision machine intelligence converges with the radiant emerald phoenix on the sovereign frontier.
-            </p>
-          </div>
-
-          {/* Right Status */}
-          <div className="text-right flex flex-col items-end font-mono text-[11px] text-neutral-400">
-            <div className="px-3 py-1 rounded bg-[#101704]/90 border border-[#B2D234]/40 text-[#B2D234] text-[10px] tracking-widest uppercase mb-2 shadow-[0_0_12px_rgba(178,210,52,0.25)]">
-              ALL SYSTEMS ONLINE // UNBROKEN FLOW
-            </div>
-            <div className="flex items-center gap-2 text-neutral-300">
-              <span className="w-2 h-2 rounded-full bg-[#B2D234] animate-pulse" />
-              <span>PHOENIX BEAM ACTIVE // CONTINUING SEAMLESSLY</span>
-            </div>
-          </div>
-        </motion.div>
-      </div>
+      <div className="relative z-30 min-h-[62vh] sm:min-h-[70vh] lg:min-h-[90vh] w-full max-w-7xl mx-auto px-4 sm:px-10 lg:px-12 pb-10 sm:pb-16 pointer-events-none" />
 
     </section>
   );

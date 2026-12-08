@@ -11,6 +11,7 @@ import { CinematicGreenSection } from "@/components/statement/CinematicGreenSect
 import { CinematicPortfolioShowcase } from "@/components/portfolio/CinematicPortfolioShowcase";
 import { StepOfWorkSection } from "@/components/cinematic/StepOfWorkSection";
 import { AwardsRecognitionSection } from "@/components/awards/AwardsRecognitionSection";
+import { ImmersiveVirtualGallery } from "@/components/gallery/ImmersiveVirtualGallery";
 import { WatchBuildModal } from "@/components/modals/WatchBuildModal";
 import { StartFreeModal } from "@/components/modals/StartFreeModal";
 import { ConsultationModal } from "@/components/modals/ConsultationModal";
@@ -58,7 +59,6 @@ function HomeContent() {
 
           {/* 3. REFERENCE-MATCH CINEMATIC PORTFOLIO SHOWCASE (9 CARDS) */}
           <div id="case-studies" className="relative">
-            <div id="technologies" className="relative" />
             <CinematicPortfolioShowcase />
           </div>
 
@@ -69,6 +69,9 @@ function HomeContent() {
 
           {/* 5. AWARDS & RECOGNITIONS SPLIT-VAULT & 3D CAMERA ZOOM SECTION (4 CARDS) */}
           <AwardsRecognitionSection />
+
+          {/* 6. 3D VIRTUAL ART & TECHNOLOGY GALLERY */}
+          <ImmersiveVirtualGallery />
         </main>
 
         {/* ─── FOOTER WITH INTEGRATED GREEN FLAME ANIMATION ─── */}

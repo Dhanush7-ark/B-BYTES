@@ -160,7 +160,7 @@ export function CinematicLoader() {
               fontStyle: "italic",
               fontWeight: 400,
               fontFeatureSettings: '"onum" 1, "pnum" 1',
-              fontSize: "clamp(120px, 20vw, 360px)",
+              fontSize: "clamp(88px, 22vw, 340px)",
               color: "#B2D234",
               letterSpacing: "-0.02em",
               textShadow: "0 0 50px rgba(178, 210, 52, 0.45), 0 0 100px rgba(178, 210, 52, 0.2)",
@@ -170,23 +170,21 @@ export function CinematicLoader() {
           </div>
 
           {/* Supporting label & stage indicator in Bounty Green & Subtle White */}
-          <div className="mt-2 sm:mt-4 flex flex-col items-center">
+          <div className="mt-2 sm:mt-4 flex flex-col items-center max-w-[90vw]">
             <div
-              className="tracking-[0.4em] uppercase font-mono font-medium"
+              className="tracking-[0.18em] sm:tracking-[0.35em] uppercase font-mono font-medium"
               style={{
                 fontSize: "clamp(0.6rem, 1.1vw, 0.8rem)",
                 color: "#B2D234",
-                letterSpacing: "0.35em",
               }}
             >
               BOUNTY BYTES // AI STUDIOS
             </div>
 
             <div
-              className="mt-2 tracking-[0.3em] uppercase font-mono text-xs transition-all duration-200"
+              className="mt-2 tracking-[0.14em] sm:tracking-[0.25em] uppercase font-mono text-[10px] sm:text-xs transition-all duration-200"
               style={{
                 color: "rgba(255, 255, 255, 0.45)",
-                letterSpacing: "0.25em",
               }}
             >
               {currentStage}

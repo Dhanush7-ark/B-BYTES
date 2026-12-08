@@ -66,16 +66,16 @@ export function WatchBuildModal({ isOpen, onClose, onStartFree }: WatchBuildModa
       <div className="relative w-full max-w-4xl rounded-3xl bg-[#10110E] border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-y-auto max-h-[92vh] flex flex-col">
         
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/8 bg-[#0a0b09]/80">
-          <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#B2D234] animate-pulse" />
-            <h3 className="text-sm font-semibold text-white">Interactive Build Walkthrough: 2-Minute Tour</h3>
-            <span className="text-[11px] font-mono text-neutral-400 hidden sm:inline">• Build & Deploy a Multi-App Handoff</span>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/8 bg-[#0a0b09]/80 gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#B2D234] animate-pulse shrink-0" />
+            <h3 className="text-xs sm:text-sm font-semibold text-white truncate">Interactive Build Walkthrough: 2-Minute Tour</h3>
+            <span className="text-[11px] font-mono text-neutral-400 hidden sm:inline whitespace-nowrap">• Build & Deploy a Multi-App Handoff</span>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
             aria-label="Close Modal"
           >
             <X className="w-5 h-5" />
@@ -83,7 +83,7 @@ export function WatchBuildModal({ isOpen, onClose, onStartFree }: WatchBuildModa
         </div>
 
         {/* Video Simulation Canvas */}
-        <div className="relative aspect-video bg-[#050505] p-6 sm:p-8 flex flex-col justify-between overflow-hidden">
+        <div className="relative min-h-[320px] sm:min-h-0 sm:aspect-video bg-[#050505] p-4 sm:p-8 flex flex-col justify-between gap-5 sm:gap-0 overflow-hidden">
           
           {/* Subtle Canvas Grid */}
           <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
@@ -102,9 +102,9 @@ export function WatchBuildModal({ isOpen, onClose, onStartFree }: WatchBuildModa
             </p>
 
             {/* Simulated Live Action Visual Box */}
-            <div className="mt-6 p-4 rounded-xl bg-[#161814] border border-[#B2D234]/40 shadow-[0_0_30px_rgba(178, 210, 52,0.15)] flex items-center gap-4 text-xs font-mono text-neutral-200">
-              <span className="w-2 h-2 rounded-full bg-[#B2D234] animate-pulse" />
-              <span>[Live Runtime Preview]: Evaluating rule payload on node #0{currentStep}</span>
+            <div className="mt-4 sm:mt-6 p-3 sm:p-4 rounded-xl bg-[#161814] border border-[#B2D234]/40 shadow-[0_0_30px_rgba(178, 210, 52,0.15)] flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-[10px] sm:text-xs font-mono text-neutral-200 max-w-full">
+              <span className="w-2 h-2 rounded-full bg-[#B2D234] animate-pulse shrink-0" />
+              <span>[Live Runtime Preview]: Node #0{currentStep}</span>
               <span className="text-[#B2D234]">✓ 0 errors</span>
             </div>
           </div>
@@ -148,7 +148,7 @@ export function WatchBuildModal({ isOpen, onClose, onStartFree }: WatchBuildModa
         </div>
 
         {/* Modal Bottom CTA Bar */}
-        <div className="flex flex-wrap items-center justify-between px-6 py-4 border-t border-white/8 bg-[#0a0b09] gap-4">
+        <div className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-t border-white/8 bg-[#0a0b09] gap-3 sm:gap-4">
           <p className="text-xs font-mono text-neutral-400">
             Ready to test this in your own stack?
           </p>

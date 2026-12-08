@@ -94,16 +94,16 @@ export function LegalInfoModal({
             className="relative w-full max-w-4xl bg-[#090B08] border border-[#B2D234]/30 rounded-2xl sm:rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.95),0_0_50px_rgba(178,210,52,0.15)] overflow-hidden z-10 my-auto flex flex-col max-h-[88vh]"
           >
             {/* Top Header Bar */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 bg-[#060805]">
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#B2D234] shadow-[0_0_10px_#B2D234]" />
-                <span className="font-syne font-bold text-white text-base sm:text-lg tracking-tight">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10 bg-[#060805] gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#B2D234] shadow-[0_0_10px_#B2D234] shrink-0" />
+                <span className="font-syne font-bold text-white text-xs sm:text-lg tracking-tight truncate">
                   BOUNTY BYTES // INFORMATION & POLICIES
                 </span>
               </div>
               <button
                 onClick={onClose}
-                className="w-8 h-8 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 hover:border-[#B2D234] text-neutral-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 hover:border-[#B2D234] text-neutral-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -111,7 +111,7 @@ export function LegalInfoModal({
             </div>
 
             {/* Sub-Navigation Tabs */}
-            <div className="flex items-center gap-2 px-6 pt-4 border-b border-white/5 bg-[#090C07] overflow-x-auto no-scrollbar font-mono text-xs">
+            <div className="flex items-center gap-2 px-4 sm:px-6 pt-3 sm:pt-4 border-b border-white/5 bg-[#090C07] overflow-x-auto no-scrollbar font-mono text-[11px] sm:text-xs">
               <button
                 onClick={() => setActiveTab("terms")}
                 className={`pb-3 px-3 flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
@@ -162,7 +162,7 @@ export function LegalInfoModal({
             </div>
 
             {/* Modal Body Content */}
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-neutral-300 font-sans leading-relaxed">
+            <div className="p-4 sm:p-8 overflow-y-auto space-y-6 text-sm text-neutral-300 font-sans leading-relaxed">
               {/* TAB 1: TERMS & CONDITIONS */}
               {activeTab === "terms" && (
                 <div className="space-y-6 animate-fadeIn">
@@ -324,7 +324,7 @@ export function LegalInfoModal({
             </div>
 
             {/* Bottom Footer Actions */}
-            <div className="px-6 py-4 border-t border-white/10 bg-[#060805] flex items-center justify-between text-xs font-mono text-neutral-400">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-white/10 bg-[#060805] flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs font-mono text-neutral-400">
               <span className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#B2D234]" />
                 <span>BOUNTY BYTES PROTOCOL // 2026</span>

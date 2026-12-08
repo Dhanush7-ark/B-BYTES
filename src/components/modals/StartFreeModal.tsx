@@ -23,7 +23,7 @@ export function StartFreeModal({ isOpen, onClose, selectedPlan = "Professional" 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-xl transition-all">
-      <div className="relative w-full max-w-md rounded-3xl bg-[#10110E] border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.9)] p-6 sm:p-8 overflow-y-auto max-h-[92vh]">
+      <div className="relative w-full max-w-md rounded-2xl sm:rounded-3xl bg-[#10110E] border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.9)] p-5 sm:p-8 overflow-y-auto max-h-[92vh]">
         
         {/* Ambient Top Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-24 bg-[#B2D234]/15 blur-2xl pointer-events-none" />
@@ -31,19 +31,20 @@ export function StartFreeModal({ isOpen, onClose, selectedPlan = "Professional" 
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          aria-label="Close Modal"
         >
           <X className="w-5 h-5" />
         </button>
 
         {!submitted ? (
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161814] border border-[#B2D234]/30 text-[11px] font-mono text-[#B2D234] mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>14-DAY FULL TRIAL // {selectedPlan.toUpperCase()}</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161814] border border-[#B2D234]/30 text-[10px] sm:text-[11px] font-mono text-[#B2D234] mb-4 max-w-[calc(100%-2.5rem)]">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">14-DAY FULL TRIAL // {selectedPlan.toUpperCase()}</span>
             </div>
 
-            <h3 className="text-2xl font-bold text-white tracking-tight mb-2">
+            <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-2 pr-6">
               Start building with Bounty Bytes.
             </h3>
             <p className="text-xs sm:text-sm text-neutral-400 mb-6 font-normal">
@@ -74,7 +75,7 @@ export function StartFreeModal({ isOpen, onClose, selectedPlan = "Professional" 
               </button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-white/8 flex items-center justify-between text-[11px] font-mono text-neutral-500">
+            <div className="mt-6 pt-5 border-t border-white/8 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-neutral-500">
               <span className="flex items-center gap-1 text-neutral-400">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#B2D234]" />
                 SOC2 Type II Ready

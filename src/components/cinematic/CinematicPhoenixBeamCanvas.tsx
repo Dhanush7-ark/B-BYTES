@@ -309,6 +309,8 @@ export function CinematicPhoenixBeamCanvas({ className, style }: CinematicPhoeni
   return (
     <canvas
       ref={canvasRef}
+      width={968}
+      height={1625}
       className={className}
       style={{
         ...style,

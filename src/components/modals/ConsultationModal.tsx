@@ -48,7 +48,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-lg rounded-3xl bg-[#10110E] border border-white/10 p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_50px_rgba(178, 210, 52,0.06)] overflow-y-auto max-h-[92vh] z-10"
+            className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-[#10110E] border border-white/10 p-5 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_50px_rgba(178, 210, 52,0.06)] overflow-y-auto max-h-[92vh] z-10"
           >
             {/* Ambient Background Glow */}
             <div className="absolute -top-24 -right-24 w-60 h-60 rounded-full bg-[radial-gradient(circle,rgba(178, 210, 52,0.15),transparent_70%)] blur-3xl pointer-events-none" />
@@ -56,22 +56,23 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
             {/* Close Button */}
             <button
               onClick={handleReset}
-              className="absolute top-6 right-6 p-2 rounded-full bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 rounded-full bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+              aria-label="Close Consultation Modal"
             >
               <X className="w-4 h-4" />
             </button>
 
             {step === "form" ? (
               <>
-                <div className="mb-6">
+                <div className="mb-5 sm:mb-6 pr-8">
                   <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#161814] border border-[#B2D234]/30 text-[#B2D234] text-[10px] font-mono mb-3">
-                    <Sparkles className="w-3 h-3" />
+                    <Sparkles className="w-3 h-3 shrink-0" />
                     <span>PRIVATE ARCHITECTURE SESSION</span>
                   </div>
-                  <h3 className="font-syne text-2xl font-bold text-white tracking-tight">
+                  <h3 className="font-syne text-xl sm:text-2xl font-bold text-white tracking-tight">
                     Book a Free Consultation
                   </h3>
-                  <p className="text-sm text-neutral-400 mt-1">
+                  <p className="text-xs sm:text-sm text-neutral-400 mt-1">
                     Connect directly with an AI automation architect to map out high-impact workflows for your team.
                   </p>
                 </div>

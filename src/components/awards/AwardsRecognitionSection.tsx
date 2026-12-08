@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as THREE from "three";
-import { ChevronLeft, ChevronRight, Award, ExternalLink, Compass } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -404,14 +404,25 @@ export function AwardsRecognitionSection() {
   // ─── 3. THREE.JS CIRCULAR BLACK WALL & 3D SCENE SETUP ───
   useEffect(() => {
     const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    const container = containerRef.current;
     if (!canvas) return;
+
+    const getStageSize = () => {
+      const target = canvas.parentElement ?? stage ?? canvas;
+      const w = Math.max(1, Math.round(target.clientWidth || window.innerWidth || 1024));
+      const h = Math.max(1, Math.round(target.clientHeight || window.innerHeight || 768));
+      return { w, h };
+    };
+
+    const initialSize = getStageSize();
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x020301, 0.016);
 
     const camera = new THREE.PerspectiveCamera(
       52,
-      canvas.clientWidth / canvas.clientHeight,
+      initialSize.w / initialSize.h,
       0.1,
       140
     );
@@ -424,8 +435,10 @@ export function AwardsRecognitionSection() {
       alpha: true,
       powerPreference: "high-performance",
     });
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(initialSize.w, initialSize.h, false);
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
 
     // ─── A. 3D FACETED LOW-POLY STEPPED TILES ("TAILS") IN LOGO COLOURS ───
     // Replicates the exact faceted stepped geometric structure from the reference screenshot
@@ -705,28 +718,45 @@ export function AwardsRecognitionSection() {
       greenKeyLight,
     };
 
-    const handleResize = () => {
-      if (!canvas) return;
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
+    let lastSyncedW = initialSize.w;
+    let lastSyncedH = initialSize.h;
+
+    const syncCanvasSize = () => {
+      const { w, h } = getStageSize();
+      if (w === lastSyncedW && h === lastSyncedH) {
+        return { w, h };
+      }
+
+      lastSyncedW = w;
+      lastSyncedH = h;
+
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w, h, false);
+      return { w, h };
+    };
+
+    const handleResize = () => {
+      syncCanvasSize();
     };
     window.addEventListener("resize", handleResize);
+
+    const resizeObserver = new ResizeObserver(() => {
+      syncCanvasSize();
+    });
+    resizeObserver.observe(canvas.parentElement ?? stage ?? canvas);
 
     // ─── F. RENDER & 3D PROJECTION LOOP (GPU-OPTIMIZED WITH VIEWPORT SLEEP) ───
     let webglAnimFrameId = 0;
     let isVisible = false;
     const tempProjVec = new THREE.Vector3();
 
-    const animate = () => {
-      if (!isVisible) {
-        webglAnimFrameId = 0;
-        return;
-      }
-      webglAnimFrameId = requestAnimationFrame(animate);
+    const renderSceneAndProjectCards = () => {
       const three = threeRef.current;
+      const { w: stageW, h: stageH } = syncCanvasSize();
 
       const lerpSpeed = 0.14;
       three.currentCamPos.lerp(three.targetCamPos, lerpSpeed);
@@ -738,10 +768,6 @@ export function AwardsRecognitionSection() {
       renderer.render(scene, camera);
 
       // ─── RIGID 3D-TO-2D PROJECTION: CARDS STAY PERMANENTLY IN PLACE ───
-      const stageW = canvas.clientWidth;
-      const stageH = canvas.clientHeight;
-      const isMobile = stageW < 640;
-
       certificates.forEach((cert, i) => {
         const domEl = cardElementsRef.current[i];
         if (!domEl) return;
@@ -760,7 +786,18 @@ export function AwardsRecognitionSection() {
         const dist = camera.position.distanceTo(cert.worldPos);
 
         const baseScale = 2.45 / dist;
-        const scale = Math.min(1.18, Math.max(0.2, isMobile ? baseScale * 0.9 : baseScale));
+        let responsiveScaleFactor = 1.0;
+        let maxScale = 1.18;
+        if (stageW < 640) {
+          responsiveScaleFactor = stageH < 720 ? Math.max(0.68, stageH / 760) : 0.9;
+          maxScale = 1.06;
+        } else if (stageW < 1024) {
+          responsiveScaleFactor = stageH < 700 ? Math.max(0.72, stageH / 740) : 0.94;
+          maxScale = 1.12;
+        } else if (stageH < 680) {
+          responsiveScaleFactor = Math.max(0.75, stageH / 760);
+        }
+        const scale = Math.min(maxScale, Math.max(0.2, baseScale * responsiveScaleFactor));
 
         const isClose = dist < 2.9;
         const opacity = isClose ? 1.0 : Math.max(0.4, Math.min(0.85, 3.4 / dist));
@@ -773,6 +810,18 @@ export function AwardsRecognitionSection() {
         domEl.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
         domEl.style.zIndex = `${zIndex}`;
       });
+    };
+
+    // Paint initial frame synchronously so tiles and cards are anchored from frame 0
+    renderSceneAndProjectCards();
+
+    const animate = () => {
+      if (!isVisible) {
+        webglAnimFrameId = 0;
+        return;
+      }
+      webglAnimFrameId = requestAnimationFrame(animate);
+      renderSceneAndProjectCards();
     };
 
     const startAnimation = () => {
@@ -790,7 +839,7 @@ export function AwardsRecognitionSection() {
       }
     };
 
-    // Pause WebGL rendering entirely when off-screen to free 100% GPU for rest of page
+    // Pause WebGL rendering when section is off-screen; observe outer container so GSAP pin reparenting never detaches it
     const viewObserver = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         startAnimation();
@@ -799,10 +848,11 @@ export function AwardsRecognitionSection() {
       }
     }, { rootMargin: "300px 0px" });
 
-    viewObserver.observe(canvas);
+    viewObserver.observe(container ?? stage ?? canvas);
 
     return () => {
       viewObserver.disconnect();
+      resizeObserver.disconnect();
       stopAnimation();
       window.removeEventListener("resize", handleResize);
       rawFloorGeo.dispose();
@@ -906,6 +956,31 @@ export function AwardsRecognitionSection() {
     window.scrollTo({ top: targetY, behavior: "smooth" });
   }, []);
 
+  const splitDoorContent = (
+    <>
+      <div className="text-center select-none leading-none max-w-[92vw] lg:max-w-5xl">
+        <span
+          className="block text-[clamp(2rem,8vw,3.4rem)] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[6.5rem] text-[#B2D234] leading-none"
+          style={{
+            fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
+            textShadow: "0 0 50px rgba(178, 210, 52, 0.65)",
+          }}
+        >
+          Have a wide range of
+        </span>
+        <span className="font-syne font-black uppercase tracking-tight text-white block text-[clamp(1.85rem,9vw,3.4rem)] sm:text-6xl md:text-7xl lg:text-[6.25rem] xl:text-[7.5rem] leading-[0.94] mt-2 sm:mt-4">
+          <span className="block">CREATIVE</span>
+          <span className="block">PROJECTS</span>
+        </span>
+      </div>
+      <p className="mt-6 sm:mt-10 lg:mt-14 w-[88vw] max-w-xl text-center font-sans text-xs sm:text-sm md:text-[15px] text-neutral-300 font-light leading-relaxed px-4">
+        Forged in obsession, shaped in darkness, and recognized beyond the screen.
+        These awards mark the moments when sovereign machine intelligence became
+        impossible to ignore.
+      </p>
+    </>
+  );
+
   return (
     <section
       ref={containerRef}
@@ -917,38 +992,22 @@ export function AwardsRecognitionSection() {
       ═══════════════════════════════════════════════════════════════════ */}
       <div
         ref={stageRef}
-        className="w-full h-screen overflow-hidden flex flex-col justify-between items-center bg-[#000000] relative"
+        className="w-full h-[100dvh] overflow-hidden flex flex-col justify-end items-center bg-[#000000] relative"
       >
         {/* ─── LAYER A: THREE.JS LIVE 3D TILES, CIRCULAR BLACK WALL & CAMERA ─── */}
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
           <div
-            className="absolute inset-0 w-screen min-w-full h-full pointer-events-none"
+            className="absolute inset-0 w-full h-full pointer-events-none"
             style={{
               background:
                 "radial-gradient(ellipse 95% 75% at 50% 60%, rgba(178, 210, 52, 0.16) 0%, rgba(10, 16, 8, 0.7) 45%, #000000 100%)",
             }}
           />
-          <canvas ref={canvasRef} className="w-full h-full block" />
-        </div>
-
-        {/* ─── LAYER B: TOP RECOGNITIONS LEDGER BAR ─── */}
-        <div className="relative z-30 w-full max-w-7xl mx-auto pt-6 px-6 sm:px-12 flex items-center justify-between pointer-events-auto">
-          <div className="flex items-center gap-6 sm:gap-10 font-mono text-[10px] tracking-widest text-neutral-400">
-            <span>July 1, 2026</span>
-            <span className="hidden sm:inline">June 14, 2026</span>
-            <span className="text-[#B2D234] font-semibold flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#B2D234]" />
-              <span>BOUNTY HONORS</span>
-            </span>
-            <span className="hidden sm:inline">May 22, 2026</span>
-          </div>
-
-          <div className="flex items-center gap-3 font-mono text-[11px] text-neutral-400">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#101704]/90 border border-[#B2D234]/50 text-[#B2D234] text-[10px] flex items-center gap-1.5 shadow-[0_0_12px_rgba(178,210,52,0.25)]">
-              <Compass className="w-3 h-3 text-[#B2D234] animate-spin" style={{ animationDuration: "12s" }} />
-              <span>CIRCULAR BLACK ROTUNDA // 4 AWARDS</span>
-            </span>
-          </div>
+          <canvas
+            ref={canvasRef}
+            className="w-full h-full block"
+            style={{ width: "100%", height: "100%" }}
+          />
         </div>
 
         {/* ─── LAYER C: 3D CERTIFICATE CARDS (GRAND PROMINENT SIZE) ─── */}
@@ -962,7 +1021,7 @@ export function AwardsRecognitionSection() {
                   cardElementsRef.current[index] = el;
                 }}
                 onClick={() => scrollToCard(index)}
-                className={`award-3d-card-item absolute left-0 top-0 will-change-transform select-none cursor-pointer pointer-events-auto w-[88vw] sm:w-[420px] md:w-[480px] lg:w-[540px] max-w-[540px] h-[460px] sm:h-[580px] md:h-[640px] lg:h-[700px] rounded-2xl p-5 sm:p-8 md:p-12 flex flex-col justify-between shadow-[0_35px_100px_rgba(0,0,0,0.96)] border transform-gpu origin-center ${
+                className={`award-3d-card-item absolute left-0 top-0 will-change-transform select-none cursor-pointer pointer-events-auto w-[86vw] max-w-[350px] sm:w-[400px] sm:max-w-none md:w-[480px] lg:w-[540px] h-[420px] sm:h-[520px] md:h-[620px] lg:h-[700px] rounded-2xl p-5 pr-8 sm:p-8 sm:pr-10 md:p-10 md:pr-11 lg:p-12 flex flex-col justify-between shadow-[0_35px_100px_rgba(0,0,0,0.96)] border transform-gpu origin-center ${
                   isCurrentFocus
                     ? "ring-2 ring-[#B2D234] shadow-[0_0_70px_rgba(178,210,52,0.52)]"
                     : "hover:ring-1 hover:ring-[#B2D234]/70"
@@ -975,18 +1034,18 @@ export function AwardsRecognitionSection() {
                 }}
               >
                 {/* 3D Location Pill Header */}
-                <div className="absolute -top-4 left-7 px-3.5 py-1 rounded-full bg-[#080d04] border border-[#B2D234]/70 text-[#B2D234] font-mono text-[9px] sm:text-[10px] tracking-widest uppercase shadow-[0_0_16px_rgba(178,210,52,0.45)]">
+                <div className="absolute -top-3.5 left-5 sm:left-8 px-3 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-[#080d04] border border-[#B2D234]/70 text-[#B2D234] font-mono text-[8px] sm:text-[10px] tracking-widest uppercase shadow-[0_0_16px_rgba(178,210,52,0.45)]">
                   {cert.sectorLabel}
                 </div>
 
                 {/* Top Row: Logo & Category */}
                 <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="font-syne font-black text-2xl sm:text-4xl tracking-tighter">
+                  <div className="flex items-center justify-between gap-2 mb-3 sm:mb-6">
+                    <span className="font-syne font-black text-2xl sm:text-3xl lg:text-4xl tracking-tighter">
                       {cert.logo}
                     </span>
                     <span
-                      className="text-[10px] sm:text-xs font-mono tracking-widest uppercase px-2.5 sm:px-3 py-1 sm:py-1.5 rounded"
+                      className="text-[9px] sm:text-xs font-mono tracking-wider sm:tracking-widest uppercase px-2 sm:px-3 py-1 sm:py-1.5 rounded whitespace-nowrap"
                       style={{
                         backgroundColor: `${cert.textColor}18`,
                         color: cert.textColor,
@@ -996,68 +1055,68 @@ export function AwardsRecognitionSection() {
                     </span>
                   </div>
 
-                  <h3 className="font-syne font-bold text-2xl sm:text-3xl md:text-5xl tracking-tight leading-none mb-2 sm:mb-3">
+                  <h3 className="font-syne font-bold text-xl sm:text-3xl md:text-4xl lg:text-[42px] xl:text-5xl tracking-tight leading-none mb-1.5 sm:mb-3">
                     {cert.category}
                   </h3>
 
-                  <div className="text-sm sm:text-lg md:text-xl font-medium opacity-85 mb-1 sm:mb-1.5">
+                  <div className="text-xs sm:text-base lg:text-lg font-medium opacity-85 mb-1 sm:mb-1.5">
                     {cert.date}
                   </div>
 
-                  <div className="font-syne font-black text-xl sm:text-2xl md:text-4xl tracking-tight uppercase">
+                  <div className="font-syne font-black text-lg sm:text-2xl md:text-3xl lg:text-4xl tracking-tight uppercase">
                     {cert.recipient}
                   </div>
 
-                  <div className="text-xs sm:text-sm md:text-base opacity-75 font-sans mt-1">
+                  <div className="text-[11px] sm:text-sm lg:text-base opacity-75 font-sans mt-0.5 sm:mt-1">
                     {cert.author}
                   </div>
                 </div>
 
                 {/* Middle / Bottom Description & Official Stamps */}
                 <div>
-                  <p className="text-xs sm:text-sm md:text-[15px] leading-relaxed opacity-85 font-sans mb-5">
+                  <p className="text-[11px] sm:text-sm lg:text-[15px] leading-relaxed opacity-85 font-sans mb-3 sm:mb-5">
                     {cert.desc}
                   </p>
 
                   {/* Signature Line & Stamps */}
                   <div
-                    className="pt-4 border-t flex items-center justify-between"
+                    className="pt-2.5 sm:pt-4 border-t flex flex-wrap items-center justify-between gap-2"
                     style={{ borderColor: `${cert.textColor}25` }}
                   >
                     <div className="flex flex-col">
                       <span
-                        className="text-2xl sm:text-3xl opacity-90 leading-none"
+                        className="text-xl sm:text-2xl lg:text-3xl opacity-90 leading-none"
                         style={{
                           fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
                         }}
                       >
                         Jury Evaluation
                       </span>
-                      <span className="text-[9px] sm:text-[10px] font-mono opacity-65 uppercase tracking-widest mt-1">
+                      <span className="text-[8px] sm:text-[10px] font-mono opacity-65 uppercase tracking-widest mt-1">
                         Verified Official Award
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-[11px] sm:text-xs tracking-wider opacity-80">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] sm:text-xs tracking-wider opacity-80">
                         {cert.stamp}
                       </span>
-                      <ExternalLink className="w-4 h-4 opacity-75" />
+                      <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 opacity-75 shrink-0" />
                     </div>
                   </div>
 
                   {/* Visible Ground Tile Anchor Ledger Footing */}
-                  <div className="mt-4 pt-2.5 border-t border-white/10 flex items-center justify-between font-mono text-[9px] sm:text-[10px] text-[#B2D234] tracking-widest uppercase">
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#B2D234] shadow-[0_0_8px_#B2D234] animate-pulse" />
-                      <span>{cert.tileAnchorLabel}</span>
+                  <div className="mt-3 sm:mt-4 pt-2 sm:pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 font-mono text-[8px] sm:text-[10px] text-[#B2D234] tracking-wider sm:tracking-widest uppercase">
+                    <span className="flex items-center gap-1.5 min-w-0 truncate">
+                      <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#B2D234] shadow-[0_0_8px_#B2D234] animate-pulse shrink-0" />
+                      <span className="truncate">{cert.tileAnchorLabel}</span>
                     </span>
-                    <span className="opacity-75">GROUND ROOTED</span>
+                    <span className="opacity-75 shrink-0">GROUND ROOTED</span>
                   </div>
                 </div>
 
                 {/* Vertical Ribbon Text on Right Edge */}
-                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 rotate-90 origin-center text-[10px] sm:text-[11px] font-mono tracking-widest uppercase opacity-50 select-none pointer-events-none">
+                <div className="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 rotate-90 origin-center text-[9px] sm:text-[11px] font-mono tracking-widest uppercase opacity-50 select-none pointer-events-none whitespace-nowrap">
                   {cert.ribbonText}
                 </div>
               </div>
@@ -1071,15 +1130,13 @@ export function AwardsRecognitionSection() {
           className="absolute inset-0 z-40 overflow-hidden pointer-events-none"
           style={{ perspective: 1200 }}
         >
-          {/* Top-Left Chrome Gothic Sigil */}
-          <div className="absolute top-6 left-6 z-50 pointer-events-none select-none opacity-90">
+          {/* Top-Left Chrome Gothic Sigil (Cleared below Navbar on mobile) */}
+          <div className="absolute top-16 left-4 sm:top-20 sm:left-8 z-50 pointer-events-none select-none opacity-90">
             <svg
-              width="44"
-              height="44"
               viewBox="0 0 100 100"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="filter drop-shadow-[0_0_12px_rgba(178,210,52,0.6)]"
+              className="w-7 h-7 sm:w-11 sm:h-11 filter drop-shadow-[0_0_12px_rgba(178,210,52,0.6)]"
             >
               <path
                 d="M50 5 L55 35 L85 20 L65 48 L95 50 L65 52 L85 80 L55 65 L50 95 L45 65 L15 80 L35 52 L5 50 L35 48 L15 20 L45 35 Z"
@@ -1103,26 +1160,8 @@ export function AwardsRecognitionSection() {
             className="absolute top-0 left-0 w-1/2 h-full bg-[#000000] overflow-hidden border-r border-[#B2D234]/30 transform-gpu"
             style={{ transformOrigin: "left center" }}
           >
-            <div className="absolute top-0 left-0 w-[200%] h-full flex flex-col items-center justify-center">
-              <div className="text-center select-none leading-none">
-                <span
-                  className="block text-2xl sm:text-5xl md:text-6xl lg:text-[6.5rem] xl:text-[7.5rem] text-[#B2D234]"
-                  style={{
-                    fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
-                    textShadow: "0 0 50px rgba(178, 210, 52, 0.65)",
-                  }}
-                >
-                  Have a wide range of
-                </span>
-                <span className="font-syne font-black uppercase tracking-tight text-white block text-2xl sm:text-5xl md:text-6xl lg:text-[6.5rem] xl:text-[7.5rem] mt-2 sm:mt-4">
-                  CREATIVE PROJECTS
-                </span>
-              </div>
-              <p className="absolute bottom-[13%] w-[90vw] max-w-xl text-center font-sans text-xs sm:text-sm text-neutral-300 font-light leading-relaxed px-4">
-                Forged in obsession, shaped in darkness, and recognized beyond the screen.
-                These awards mark the moments when sovereign machine intelligence became
-                impossible to ignore.
-              </p>
+            <div className="absolute top-0 left-0 w-[200%] h-full flex flex-col items-center justify-center px-4 pb-12 sm:pb-8">
+              {splitDoorContent}
             </div>
           </div>
 
@@ -1132,88 +1171,9 @@ export function AwardsRecognitionSection() {
             className="absolute top-0 right-0 w-1/2 h-full bg-[#000000] overflow-hidden border-l border-[#B2D234]/30 transform-gpu"
             style={{ transformOrigin: "right center" }}
           >
-            <div className="absolute top-0 right-0 w-[200%] h-full flex flex-col items-center justify-center">
-              <div className="text-center select-none leading-none">
-                <span
-                  className="block text-2xl sm:text-5xl md:text-6xl lg:text-[6.5rem] xl:text-[7.5rem] text-[#B2D234]"
-                  style={{
-                    fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
-                    textShadow: "0 0 50px rgba(178, 210, 52, 0.65)",
-                  }}
-                >
-                  Have a wide range of
-                </span>
-                <span className="font-syne font-black uppercase tracking-tight text-white block text-2xl sm:text-5xl md:text-6xl lg:text-[6.5rem] xl:text-[7.5rem] mt-2 sm:mt-4">
-                  CREATIVE PROJECTS
-                </span>
-              </div>
-              <p className="absolute bottom-[13%] w-[90vw] max-w-xl text-center font-sans text-xs sm:text-sm text-neutral-300 font-light leading-relaxed px-4">
-                Forged in obsession, shaped in darkness, and recognized beyond the screen.
-                These awards mark the moments when sovereign machine intelligence became
-                impossible to ignore.
-              </p>
+            <div className="absolute top-0 right-0 w-[200%] h-full flex flex-col items-center justify-center px-4 pb-12 sm:pb-8">
+              {splitDoorContent}
             </div>
-          </div>
-        </div>
-
-        {/* ─── LAYER E: BOTTOM CONTROLLER & NAVIGATION PILL ─── */}
-        <div className="relative z-50 w-full pb-4 px-6 sm:px-12 flex flex-col sm:flex-row items-center justify-between border-t border-white/5 font-mono text-[11px] sm:text-xs text-neutral-400 pointer-events-auto gap-3">
-          <div className="flex items-center gap-6 sm:gap-8">
-            <div className="flex items-center gap-2">
-              <span className="text-[#B2D234] font-bold text-sm">+</span>
-              <span className="tracking-wider">TENSION</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[#B2D234] font-bold text-sm">+</span>
-              <span className="tracking-wider">IMMERSION</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[#B2D234] font-bold text-sm">+</span>
-              <span className="tracking-wider">IMPACT</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => scrollToCard(Math.max(0, activeCardIndex - 1))}
-              disabled={activeCardIndex === 0}
-              aria-label="Previous Award"
-              className="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center bg-black/60 text-white disabled:opacity-30 hover:border-[#B2D234] hover:text-[#B2D234] transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-
-            <div className="flex items-center gap-2">
-              {certificates.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => scrollToCard(idx)}
-                  aria-label={`Fly camera close to card ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === activeCardIndex
-                      ? "w-8 bg-[#B2D234] shadow-[0_0_10px_#B2D234]"
-                      : "w-2 bg-neutral-700 hover:bg-neutral-500"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              onClick={() =>
-                scrollToCard(Math.min(certificates.length - 1, activeCardIndex + 1))
-              }
-              disabled={activeCardIndex === certificates.length - 1}
-              aria-label="Next Award"
-              className="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center bg-black/60 text-white disabled:opacity-30 hover:border-[#B2D234] hover:text-[#B2D234] transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-
-            <span className="hidden md:inline font-mono text-[10px] text-neutral-500 ml-2">
-              SCROLL TO FLY // CIRCULAR ROTUNDA
-            </span>
           </div>
         </div>
       </div>
