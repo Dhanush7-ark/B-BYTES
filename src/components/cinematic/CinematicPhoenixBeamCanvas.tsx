@@ -34,6 +34,7 @@ uniform sampler2D u_texture;
 uniform float u_time;
 uniform float u_scrollProgress;
 uniform float u_scrollVelocity;
+uniform float u_isLight;
 varying vec2 v_uv;
 
 // ─── 2D SIMPLEX NOISE & FRACTAL BROWNIAN MOTION (FBM) FOR FLUID SMOKE ───
@@ -130,17 +131,43 @@ void main() {
 
   color.rgb += groundSmokeColor * totalSmokeAlpha;
 
-  gl_FragColor = color;
+  if (u_isLight > 0.5) {
+    float lum = max(color.r, max(color.g, color.b));
+    // Map Dark Theme luminance to exact Dark Theme phoenix & smoke palette (#1E4D08 -> #5FE32A -> #B8FF4D)
+    vec3 shadowGreen = vec3(0.11, 0.30, 0.03);
+    vec3 midLime     = vec3(0.37, 0.89, 0.16);
+    vec3 coreGlow    = vec3(0.72, 0.98, 0.34);
+
+    vec3 greenRamp = mix(shadowGreen, midLime, smoothstep(0.06, 0.48, lum));
+    greenRamp = mix(greenRamp, coreGlow, smoothstep(0.58, 0.96, lum));
+
+    // Keep inner bird chest & both inner wings opaque dark green with fast 4-tap surround check
+    float n1 = texture2D(u_texture, clamp(uv + vec2( 0.06,  0.00), 0.001, 0.999)).g;
+    float n2 = texture2D(u_texture, clamp(uv + vec2(-0.06,  0.00), 0.001, 0.999)).g;
+    float n3 = texture2D(u_texture, clamp(uv + vec2( 0.00,  0.06), 0.001, 0.999)).g;
+    float n4 = texture2D(u_texture, clamp(uv + vec2( 0.00, -0.06), 0.001, 0.999)).g;
+    float surround = max(max(n1, n2), max(n3, n4));
+    float birdZone = smoothstep(0.45, 0.56, uv.y) * smoothstep(0.42, 0.28, abs(uv.x - 0.50));
+    float interiorMask = smoothstep(0.22, 0.52, surround) * birdZone;
+
+    float alpha = max(smoothstep(0.03, 0.22, lum), interiorMask);
+    gl_FragColor = vec4(greenRamp, alpha);
+  } else {
+    gl_FragColor = color;
+  }
 }
 `;
 
 interface CinematicPhoenixBeamCanvasProps {
   className?: string;
   style?: React.CSSProperties;
+  isLight?: boolean;
 }
 
-export function CinematicPhoenixBeamCanvas({ className, style }: CinematicPhoenixBeamCanvasProps) {
+export function CinematicPhoenixBeamCanvas({ className, style, isLight = false }: CinematicPhoenixBeamCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isLightRef = useRef(isLight);
+  isLightRef.current = isLight;
   const [hasWebGL, setHasWebGL] = useState(true);
 
   useEffect(() => {
@@ -200,11 +227,11 @@ export function CinematicPhoenixBeamCanvas({ className, style }: CinematicPhoeni
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
     const quadPositions = new Float32Array([
       -1, -1,
-       1, -1,
-      -1,  1,
-      -1,  1,
-       1, -1,
-       1,  1,
+      1, -1,
+      -1, 1,
+      -1, 1,
+      1, -1,
+      1, 1,
     ]);
     gl.bufferData(gl.ARRAY_BUFFER, quadPositions, gl.STATIC_DRAW);
 
@@ -216,6 +243,7 @@ export function CinematicPhoenixBeamCanvas({ className, style }: CinematicPhoeni
     const uTimeLoc = gl.getUniformLocation(program, "u_time");
     const uScrollProgressLoc = gl.getUniformLocation(program, "u_scrollProgress");
     const uScrollVelocityLoc = gl.getUniformLocation(program, "u_scrollVelocity");
+    const uIsLightLoc = gl.getUniformLocation(program, "u_isLight");
 
     // Load Phoenix texture
     const texture = gl.createTexture();
@@ -276,6 +304,7 @@ export function CinematicPhoenixBeamCanvas({ className, style }: CinematicPhoeni
       gl.uniform1f(uTimeLoc, elapsed);
       gl.uniform1f(uScrollProgressLoc, smoothProgress);
       gl.uniform1f(uScrollVelocityLoc, smoothVelocity);
+      gl.uniform1f(uIsLightLoc, isLightRef.current ? 1.0 : 0.0);
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);

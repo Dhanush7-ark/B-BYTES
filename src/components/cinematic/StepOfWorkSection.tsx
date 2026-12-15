@@ -2,9 +2,12 @@
 
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { useTheme } from "@/hooks/useTheme";
 import { CinematicPhoenixBeamCanvas } from "./CinematicPhoenixBeamCanvas";
 
 export function StepOfWorkSection() {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -31,7 +34,7 @@ export function StepOfWorkSection() {
           (Mobile & Tablet preserve full wingspan edge-to-edge without cropping!)
       ═══════════════════════════════════════════════════════════════════ */}
       <div className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden">
-        
+
         {/* Full-Width Radial Volumetric Radiance */}
         <div
           className="absolute inset-0 w-full h-full pointer-events-none"
@@ -48,23 +51,35 @@ export function StepOfWorkSection() {
           <div className="absolute inset-y-0 w-16 sm:w-24 bg-[radial-gradient(ellipse_at_center,rgba(178,210,52,0.35),transparent_70%)] blur-xl" />
         </div>
 
-        {/* Base Static High-Fidelity Phoenix Beam Pillar */}
-        <img
-          src="/phoenix-beam-pillar.png"
-          alt="Cinematic Green Phoenix in Vertical Light Beam"
-          className="absolute bottom-0 lg:top-0 left-0 w-full h-auto lg:h-full object-contain lg:object-cover object-bottom select-none pointer-events-none filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
-          style={{
-            mixBlendMode: "screen",
-          }}
-        />
+        {/* Base Static High-Fidelity Phoenix Beam Pillar (Dark Theme only — avoids double-multiply darkening in Light Theme) */}
+        {!isLight && (
+          <img
+            src="/phoenix-beam-pillar.png"
+            alt="Cinematic Green Phoenix in Vertical Light Beam"
+            className="absolute bottom-0 lg:top-0 left-0 w-full h-auto lg:h-full object-contain lg:object-cover object-bottom select-none pointer-events-none filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
+            style={{
+              mixBlendMode: "screen",
+            }}
+          />
+        )}
 
         {/* ─── HARDWARE WEBGL: REAL-TIME FLUID SMOKE DYNAMICS ─── */}
         <CinematicPhoenixBeamCanvas
-          className="absolute bottom-0 lg:top-0 left-0 w-full h-auto lg:h-full object-contain lg:object-cover object-bottom select-none pointer-events-none filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
+          isLight={isLight}
+          className={`absolute bottom-0 lg:top-0 left-0 w-full h-auto lg:h-full object-contain lg:object-cover object-bottom select-none pointer-events-none ${
+            isLight ? "" : "filter drop-shadow-[0_0_60px_rgba(178,210,52,0.55)]"
+          }`}
           style={{
-            mixBlendMode: "screen",
+            mixBlendMode: isLight ? "normal" : "screen",
           }}
         />
+
+        {isLight && (
+          <>
+            <div className="pointer-events-none absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#f6f9ee] to-transparent" />
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#f6f9ee] to-transparent" />
+          </>
+        )}
 
         {/* Full-Width Soft Floor Ambient Glow & Reactive Ground Smoke (Travels Up/Down with Scroll) */}
         <div className="absolute bottom-[2vh] sm:bottom-[4vh] left-0 right-0 w-full flex flex-col items-center pointer-events-none z-12 overflow-visible">
@@ -121,7 +136,7 @@ export function StepOfWorkSection() {
           SECTION 01: THE VISION & DISCOVERY
       ═══════════════════════════════════════════════════════════════════ */}
       <div className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-10 lg:px-12 pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-24">
-        
+
         {/* Top Split Row: Headline on Left/Center, Narrative on Right */}
         <div className="w-full flex flex-col lg:flex-row items-start justify-between gap-6 sm:gap-12">
           {/* Main Headline (.heading-of-step-work) */}
@@ -135,11 +150,12 @@ export function StepOfWorkSection() {
             <h2 className="heading-of-step-work font-syne text-xl sm:text-4xl md:text-5xl lg:text-[3.1rem] font-semibold leading-[1.15] sm:leading-[1.12] text-white tracking-tight">
               From the First Idea to the Final Frame Every Step Is Crafted to Create an Unforgettable{" "}
               <span
-                className="font-serif-italic text-[#B2D234] font-normal inline-block text-2xl sm:text-[2.65rem] md:text-[3.25rem] lg:text-[3.5rem] align-baseline ml-1"
+                className={`font-serif-italic font-normal inline-block text-2xl sm:text-[2.65rem] md:text-[3.25rem] lg:text-[3.5rem] align-baseline ml-1 ${isLight ? "text-[#4d7c0f]" : "text-[#B2D234]"
+                  }`}
                 style={{
                   fontFamily: 'var(--font-bodoni-72), "ITC Bodoni 72", Georgia, serif',
                   fontStyle: "italic",
-                  textShadow: "0 0 35px rgba(178, 210, 52, 0.7)",
+                  textShadow: isLight ? "none" : "0 0 35px rgba(178, 210, 52, 0.7)",
                 }}
               >
                 Digital Experience.
@@ -166,7 +182,7 @@ export function StepOfWorkSection() {
           SECTION 02: THE 4 STAGGERED STEP BOXES ALONG THE EXPANDING BEAM
       ═══════════════════════════════════════════════════════════════════ */}
       <div className="relative z-30 min-h-fit lg:min-h-[130vh] w-full max-w-7xl mx-auto px-4 sm:px-10 lg:px-12 py-8 sm:py-12 lg:py-16 flex flex-col justify-around gap-6 sm:gap-12 md:gap-16 lg:gap-28">
-        
+
         {/* Step 01: Discovery (Left Side) */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
@@ -175,11 +191,17 @@ export function StepOfWorkSection() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="w-full flex justify-start"
         >
-          <div className="w-full sm:max-w-md text-left bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
+          <div
+            className={`w-full sm:max-w-md text-left backdrop-blur-md p-5 sm:p-6 rounded-xl border ${isLight
+              ? "bg-white/85 border-[#65a30d]/25 shadow-[0_16px_40px_rgba(22,34,8,0.08)]"
+              : "bg-[#101704]/60 border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]"
+              }`}
+          >
             <h3
-              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
+              className={`font-syne font-bold text-2xl sm:text-3xl md:text-[34px] leading-[1.12] tracking-tight mb-2 sm:mb-3 ${isLight ? "text-[#4d7c0f]" : "text-[#B2D234]"
+                }`}
               style={{
-                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
+                textShadow: isLight ? "none" : "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Discovery
@@ -198,11 +220,17 @@ export function StepOfWorkSection() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="w-full flex justify-start sm:justify-end"
         >
-          <div className="w-full sm:max-w-md text-left sm:text-right flex flex-col items-start sm:items-end bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
+          <div
+            className={`w-full sm:max-w-md text-left sm:text-right flex flex-col items-start sm:items-end backdrop-blur-md p-5 sm:p-6 rounded-xl border ${isLight
+              ? "bg-white/85 border-[#65a30d]/25 shadow-[0_16px_40px_rgba(22,34,8,0.08)]"
+              : "bg-[#101704]/60 border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]"
+              }`}
+          >
             <h3
-              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
+              className={`font-syne font-bold text-2xl sm:text-3xl md:text-[34px] leading-[1.12] tracking-tight mb-2 sm:mb-3 ${isLight ? "text-[#4d7c0f]" : "text-[#B2D234]"
+                }`}
               style={{
-                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
+                textShadow: isLight ? "none" : "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Creative Direction
@@ -221,11 +249,17 @@ export function StepOfWorkSection() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="w-full flex justify-start"
         >
-          <div className="w-full sm:max-w-md text-left bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
+          <div
+            className={`w-full sm:max-w-md text-left backdrop-blur-md p-5 sm:p-6 rounded-xl border ${isLight
+              ? "bg-white/85 border-[#65a30d]/25 shadow-[0_16px_40px_rgba(22,34,8,0.08)]"
+              : "bg-[#101704]/60 border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]"
+              }`}
+          >
             <h3
-              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
+              className={`font-syne font-bold text-2xl sm:text-3xl md:text-[34px] leading-[1.12] tracking-tight mb-2 sm:mb-3 ${isLight ? "text-[#4d7c0f]" : "text-[#B2D234]"
+                }`}
               style={{
-                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
+                textShadow: isLight ? "none" : "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Digital Craftsmanship
@@ -244,11 +278,17 @@ export function StepOfWorkSection() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="w-full flex justify-start sm:justify-end"
         >
-          <div className="w-full sm:max-w-md text-left sm:text-right flex flex-col items-start sm:items-end bg-[#101704]/60 backdrop-blur-md p-5 sm:p-6 rounded-xl border border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]">
+          <div
+            className={`w-full sm:max-w-md text-left sm:text-right flex flex-col items-start sm:items-end backdrop-blur-md p-5 sm:p-6 rounded-xl border ${isLight
+              ? "bg-white/85 border-[#65a30d]/25 shadow-[0_16px_40px_rgba(22,34,8,0.08)]"
+              : "bg-[#101704]/60 border-[#B2D234]/20 shadow-[0_0_30px_rgba(178,210,52,0.1)]"
+              }`}
+          >
             <h3
-              className="font-syne font-bold text-2xl sm:text-3xl md:text-[34px] text-[#B2D234] leading-[1.12] tracking-tight mb-2 sm:mb-3"
+              className={`font-syne font-bold text-2xl sm:text-3xl md:text-[34px] leading-[1.12] tracking-tight mb-2 sm:mb-3 ${isLight ? "text-[#4d7c0f]" : "text-[#B2D234]"
+                }`}
               style={{
-                textShadow: "0 0 30px rgba(178, 210, 52, 0.4)",
+                textShadow: isLight ? "none" : "0 0 30px rgba(178, 210, 52, 0.4)",
               }}
             >
               Launch & Evolution

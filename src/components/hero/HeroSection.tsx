@@ -3,6 +3,7 @@
 import { useMemo, type JSX } from "react";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { useTheme } from "@/hooks/useTheme";
 
 interface HeroSectionProps {
   onWatchBuild?: () => void;
@@ -63,49 +64,59 @@ function FloatingEmbers() {
    HERO SECTION COMPONENT (CLEAN MINIMALIST VERSION)
    ───────────────────────────────────────────────────────────── */
 export function HeroSection({ onWatchBuild, onStartFree }: HeroSectionProps): JSX.Element {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+
   return (
-    <section className="relative min-h-[100dvh] w-full overflow-hidden bg-[#030704] text-white flex flex-col justify-start gap-4 sm:gap-6 lg:gap-0 lg:justify-center pt-14 sm:pt-16 lg:pt-32 pb-10 sm:pb-14 lg:pb-16 px-4 sm:px-10 lg:px-16 selection:bg-[#B2D234] selection:text-black">
-      
+    <section
+      className={`relative min-h-[100dvh] w-full overflow-hidden flex flex-col justify-start gap-4 sm:gap-6 lg:gap-0 lg:justify-center pt-14 sm:pt-16 lg:pt-32 pb-10 sm:pb-14 lg:pb-16 px-4 sm:px-10 lg:px-16 selection:bg-[#B2D234] selection:text-black ${isLight ? "bg-[#f6f9ee] text-[#162208]" : "bg-[#030704] text-white"
+        }`}
+    >
+
       {/* ─── 1. CINEMATIC PHOENIX & MOUNTAIN BACKGROUND (FULL-BLEED MOBILE/TABLET FRAMING + DESKTOP) ─── */}
       <div className="relative -mx-4 sm:-mx-10 lg:mx-0 w-[calc(100%+2rem)] sm:w-[calc(100%+5rem)] lg:w-full h-[40vh] min-h-[210px] max-h-[360px] sm:h-[44vh] sm:max-h-[440px] lg:max-h-none lg:h-full lg:absolute lg:inset-0 pointer-events-none select-none overflow-hidden">
         {/* The Clean Color-Graded Wallpaper in #B2D234 Logo Green */}
         <img
-          src="/images/phoenix-hero-lime.jpg"
+          src={isLight ? "/images/hero-phoenix-light.jpg" : "/images/phoenix-hero-lime.jpg"}
           alt="Emerald Phoenix atop Mountain in Project Colors"
-          className="w-full h-full object-cover object-[62%_25%] sm:object-[60%_30%] lg:object-[62%_center] xl:object-center filter brightness-[1.02] contrast-[1.05]"
+          className={`w-full h-full object-cover ${isLight
+            ? "object-[60%_center] lg:object-center"
+            : "object-[62%_25%] sm:object-[60%_30%] lg:object-[62%_center] xl:object-center filter brightness-[1.02] contrast-[1.05]"
+            }`}
         />
 
-        {/* Soft Left Mist Vignette on Desktop — preserves mountain ridges while sharpening copy */}
-        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#030704]/85 via-[#030704]/45 to-transparent lg:w-[60%] pointer-events-none" />
+        {/* Dark Mode only: vignettes, ambient glows, orbit ring & bottom fade */}
+        {!isLight && (
+          <>
+            <div className="hidden lg:block absolute inset-0 lg:w-[60%] pointer-events-none bg-gradient-to-r from-[#030704]/85 via-[#030704]/45 to-transparent" />
+            <div className="lg:hidden absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(3,7,4,0.8)_100%)]" />
+            <div className="lg:hidden absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-[#030704]/80 to-transparent pointer-events-none" />
+            <div className="lg:hidden absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#030704] via-[#030704]/70 to-transparent pointer-events-none" />
+            <div className="absolute top-1/4 right-1/4 w-[65vw] max-w-[600px] h-[65vw] max-h-[600px] bg-[radial-gradient(circle,rgba(178,210,52,0.18),transparent_65%)] blur-[70px] lg:blur-[90px]" />
+            <div className="hidden sm:block absolute top-1/3 left-10 w-[45vw] max-w-[500px] h-[45vw] max-h-[500px] bg-[radial-gradient(circle,rgba(178,210,52,0.08),transparent_70%)] blur-[100px]" />
+            <div
+              className="absolute right-[10%] sm:right-[14%] top-[8%] sm:top-[12%] w-[190px] sm:w-[320px] md:w-[400px] lg:w-[680px] h-[190px] sm:h-[320px] md:h-[400px] lg:h-[680px] rounded-full border border-[#B2D234]/25 pointer-events-none"
+              style={{
+                boxShadow: "0 0 25px rgba(178, 210, 52, 0.15)",
+              }}
+            />
+            <div className="hidden lg:block absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#000000] via-[#000000]/60 to-transparent pointer-events-none" />
+          </>
+        )}
 
-        {/* Mobile Seamless Edge & Bottom Fade into #030704 Night Canvas */}
-        <div className="lg:hidden absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(3,7,4,0.8)_100%)] pointer-events-none" />
-        <div className="lg:hidden absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-[#030704]/80 to-transparent pointer-events-none" />
-        <div className="lg:hidden absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#030704] via-[#030704]/70 to-transparent pointer-events-none" />
-
-        {/* Soft Radial Ambient Logo Green Glow behind Phoenix */}
-        <div className="absolute top-1/4 right-1/4 w-[65vw] max-w-[600px] h-[65vw] max-h-[600px] bg-[radial-gradient(circle,rgba(178,210,52,0.18),transparent_65%)] blur-[70px] lg:blur-[90px]" />
-        <div className="hidden sm:block absolute top-1/3 left-10 w-[45vw] max-w-[500px] h-[45vw] max-h-[500px] bg-[radial-gradient(circle,rgba(178,210,52,0.08),transparent_70%)] blur-[100px]" />
-
-        {/* Thin Geometric Orbit Ring in Sky behind Phoenix in #B2D234 */}
-        <div
-          className="absolute right-[10%] sm:right-[14%] top-[8%] sm:top-[12%] w-[190px] sm:w-[320px] md:w-[400px] lg:w-[680px] h-[190px] sm:h-[320px] md:h-[400px] lg:h-[680px] rounded-full border border-[#B2D234]/25 pointer-events-none"
-          style={{
-            boxShadow: "0 0 25px rgba(178, 210, 52, 0.15)",
-          }}
-        />
-
-        {/* Desktop Bottom Fade to Solid Obsidian to blend seamlessly into next section */}
-        <div className="hidden lg:block absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#000000] via-[#000000]/60 to-transparent pointer-events-none" />
+        {/* Light Mode only: soft bottom black fade so mountains merge seamlessly into the dark flames below */}
+        {isLight && (
+          <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-24 lg:h-28 bg-gradient-to-t from-[#000000] via-[#000000]/65 to-transparent pointer-events-none" />
+        )}
       </div>
 
-      {/* ─── 2. FLOATING LOGO-GREEN EMBERS / SPARKS ─── */}
-      <FloatingEmbers />
+      {/* ─── 2. FLOATING LOGO-GREEN EMBERS / SPARKS (Dark Mode only) ─── */}
+      {!isLight && <FloatingEmbers />}
 
       {/* ─── 3. MAIN HERO CONTENT AREA (LEFT COLUMN ON DESKTOP, BOTTOM ON MOBILE) ─── */}
       <div className="relative z-20 w-full max-w-7xl mx-auto flex flex-col justify-center items-start pt-4 sm:pt-6 lg:pt-0">
         <div className="w-full max-w-2xl">
-          
+
           {/* ─── HERO HEADLINE WITH EXACT MATCH LENS FLARE EFFECT ─── */}
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
@@ -113,8 +124,13 @@ export function HeroSection({ onWatchBuild, onStartFree }: HeroSectionProps): JS
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="font-syne text-[clamp(1.38rem,6.8vw,2.65rem)] sm:text-5xl md:text-[52px] lg:text-6xl xl:text-[76px] 2xl:text-[84px] font-bold tracking-tight leading-[1.06] mb-5 sm:mb-8 select-none"
           >
-            {/* Line 1: Pure Crisp White */}
-            <span className="block text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+            {/* Line 1: Pure Crisp White (Dark) / Deep Forest (Light) */}
+            <span
+              className={`block ${isLight
+                ? "text-[#162208]"
+                : "text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]"
+                }`}
+            >
               Ignite Your
             </span>
 
@@ -122,9 +138,14 @@ export function HeroSection({ onWatchBuild, onStartFree }: HeroSectionProps): JS
             <span className="relative inline-block mt-1 max-w-full">
               {/* Luminous Tinted Green Text */}
               <span
-                className="bg-gradient-to-b from-[#F2FFE0] via-[#D5F565] to-[#B2D234] bg-clip-text text-transparent font-extrabold whitespace-nowrap sm:whitespace-normal"
+                className={`bg-gradient-to-b bg-clip-text text-transparent font-extrabold whitespace-nowrap sm:whitespace-normal ${isLight
+                  ? "from-[#1a3306] via-[#3f6212] to-[#65a30d]"
+                  : "from-[#F2FFE0] via-[#D5F565] to-[#B2D234]"
+                  }`}
                 style={{
-                  filter: "drop-shadow(0 0 25px rgba(178, 210, 52, 0.45))",
+                  filter: isLight
+                    ? "drop-shadow(0 2px 10px rgba(63, 98, 18, 0.16))"
+                    : "drop-shadow(0 0 25px rgba(178, 210, 52, 0.45))",
                 }}
               >
                 Infinite Potential
@@ -174,7 +195,10 @@ export function HeroSection({ onWatchBuild, onStartFree }: HeroSectionProps): JS
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="text-sm sm:text-base md:text-lg text-neutral-300 font-normal leading-relaxed max-w-xl mb-6 sm:mb-10 text-balance"
+            className={`text-sm sm:text-base md:text-lg font-normal leading-relaxed max-w-xl mb-6 sm:mb-10 text-balance ${isLight
+              ? "text-[#162208] drop-shadow-[0_1px_10px_rgba(255,255,255,0.95)]"
+              : "text-neutral-300"
+              }`}
           >
             A new era of creativity, innovation and possibilities.<br className="hidden sm:inline" />
             Let&apos;s build something extraordinary together.

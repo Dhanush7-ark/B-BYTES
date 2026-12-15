@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, type JSX } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useTheme } from "@/hooks/useTheme";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -144,6 +145,8 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
 /* ─────────────────────────── COMPONENT ─────────────────────────── */
 
 export function CinematicPortfolioShowcase(): JSX.Element {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const containerRef = useRef<HTMLDivElement>(null);
   const pinnedStageRef = useRef<HTMLDivElement>(null);
   
@@ -478,10 +481,24 @@ export function CinematicPortfolioShowcase(): JSX.Element {
       {/* ─── PINNED FULL-SCREEN STAGE ─── */}
       <div
         ref={pinnedStageRef}
-        className="relative h-[100dvh] w-full overflow-hidden bg-[#050505] select-none"
+        className={`relative h-[100dvh] w-full overflow-hidden select-none ${
+          isLight ? "bg-[#f6f9ee]" : "bg-[#050505]"
+        }`}
       >
-        {/* ─── BACKGROUND AMBIENT GLOW SYSTEM ─── */}
-        {SHOWCASE_PROJECTS.map((proj, idx) => (
+        {/* ─── LIGHT THEME: MISTY WHITE & GREEN MOUNTAIN BACKDROP ─── */}
+        {isLight && (
+          <>
+            <img
+              src="/images/portfolio-mountains-light.jpg"
+              alt=""
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none"
+            />
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 sm:h-32 bg-gradient-to-t from-[#f6f9ee] via-[#f6f9ee]/75 to-transparent z-[5]" />
+          </>
+        )}
+
+        {/* ─── DARK THEME: BACKGROUND AMBIENT GLOW SYSTEM ─── */}
+        {!isLight && SHOWCASE_PROJECTS.map((proj, idx) => (
           <div
             key={`amb-${proj.id}`}
             className={`project-amb-${idx} pointer-events-none absolute inset-0 transition-opacity duration-700`}
@@ -492,42 +509,48 @@ export function CinematicPortfolioShowcase(): JSX.Element {
           />
         ))}
 
-        {/* ─── PHASE 03 VERTICAL ORANGE LIGHT BEAM ─── */}
+        {/* ─── PHASE 03 VERTICAL ORANGE LIGHT BEAM (Dark Theme only) ─── */}
         <div
-          className="amron-orange-beam pointer-events-none absolute left-4 sm:left-10 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#F97316] to-transparent opacity-0 shadow-[0_0_15px_#F97316]"
+          className={`amron-orange-beam pointer-events-none absolute left-4 sm:left-10 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#F97316] to-transparent opacity-0 shadow-[0_0_15px_#F97316] ${
+            isLight ? "hidden" : ""
+          }`}
         />
 
-        {/* ─── ENLARGED BLURRED BACKGROUND IMAGES (Atmospheric Aura Layer) ─── */}
-        <div
-          ref={bgWrapperRef}
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden will-change-transform"
-        >
-          {SHOWCASE_PROJECTS.map((proj, idx) => (
+        {/* ─── DARK THEME: ENLARGED BLURRED BACKGROUND IMAGES (Atmospheric Aura Layer) ─── */}
+        {!isLight && (
+          <>
             <div
-              key={`bg-${proj.id}`}
-              className={`project-bg-${idx} absolute inset-0 flex items-center justify-center will-change-transform`}
-              style={{
-                opacity: idx === 0 ? 0.82 : 0,
-                visibility: idx === 0 ? "visible" : "hidden",
-              }}
+              ref={bgWrapperRef}
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden will-change-transform"
             >
-              <img
-                src={proj.image}
-                alt=""
-                className="h-[120%] w-[120%] max-w-none object-cover pointer-events-none select-none"
-                style={{
-                  filter: "blur(24px)",
-                  transform: "scale(1.08) translateZ(0)",
-                }}
-                loading={idx <= 1 ? "eager" : "lazy"}
-              />
+              {SHOWCASE_PROJECTS.map((proj, idx) => (
+                <div
+                  key={`bg-${proj.id}`}
+                  className={`project-bg-${idx} absolute inset-0 flex items-center justify-center will-change-transform`}
+                  style={{
+                    opacity: idx === 0 ? 0.82 : 0,
+                    visibility: idx === 0 ? "visible" : "hidden",
+                  }}
+                >
+                  <img
+                    src={proj.image}
+                    alt=""
+                    className="h-[120%] w-[120%] max-w-none object-cover pointer-events-none select-none"
+                    style={{
+                      filter: "blur(24px)",
+                      transform: "scale(1.08) translateZ(0)",
+                    }}
+                    loading={idx <= 1 ? "eager" : "lazy"}
+                  />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        {/* ─── SUBTLE AMBIENT TINT & SOFT PERIMETER VIGNETTE ─── */}
-        <div className="pointer-events-none absolute inset-0 bg-black/35" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(5,5,5,0.7)_100%)]" />
+            {/* ─── SUBTLE AMBIENT TINT & SOFT PERIMETER VIGNETTE ─── */}
+            <div className="pointer-events-none absolute inset-0 bg-black/35" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(5,5,5,0.7)_100%)]" />
+          </>
+        )}
 
         {/* ─── FOREGROUND PRESENTATION IMAGES (3-Card Carousel: Top, Center, Bottom) ─── */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-4 sm:px-8">
@@ -559,7 +582,11 @@ export function CinematicPortfolioShowcase(): JSX.Element {
                       scrollToProject(idx);
                     }
                   }}
-                  className="relative w-fit max-w-full rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_25px_65px_rgba(0,0,0,0.85),0_10px_25px_rgba(0,0,0,0.6)] cursor-pointer pointer-events-auto transition-transform hover:scale-[1.01] flex items-center justify-center"
+                  className={`relative w-fit max-w-full rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer pointer-events-auto transition-transform hover:scale-[1.01] flex items-center justify-center ${
+                    isLight
+                      ? "border border-[#84cc16]/45 shadow-[0_24px_60px_rgba(22,34,8,0.14),0_0_45px_rgba(120,185,35,0.22)]"
+                      : "shadow-[0_25px_65px_rgba(0,0,0,0.85),0_10px_25px_rgba(0,0,0,0.6)]"
+                  }`}
                 >
                   <img
                     src={proj.image}
@@ -576,7 +603,11 @@ export function CinematicPortfolioShowcase(): JSX.Element {
         {/* ─── TOP-LEFT CORNER: CYBER-GOTHIC SPARK EMBLEM (Cleared below fixed Navbar) ─── */}
         <div className="absolute top-14 left-4 sm:top-20 sm:left-10 lg:left-12 z-40 select-none pointer-events-none">
           <svg
-            className="w-7 h-7 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-white filter drop-shadow-[0_0_12px_rgba(255,255,255,0.45)]"
+            className={`w-7 h-7 sm:w-10 sm:h-10 lg:w-12 lg:h-12 ${
+              isLight
+                ? "text-[#162208]"
+                : "text-white filter drop-shadow-[0_0_12px_rgba(255,255,255,0.45)]"
+            }`}
             viewBox="0 0 100 100"
             fill="none"
             stroke="currentColor"
@@ -592,25 +623,46 @@ export function CinematicPortfolioShowcase(): JSX.Element {
             <path d="M 28 54 C 18 56 12 65 14 74 C 20 68 26 66 32 64" />
             <path d="M 72 54 C 82 56 88 65 86 74 C 80 68 74 66 68 64" />
             <line x1="50" y1="10" x2="50" y2="90" strokeWidth="1.5" />
-            <circle cx="50" cy="50" r="3" fill="white" />
+            <circle cx="50" cy="50" r="3" fill="currentColor" />
           </svg>
         </div>
 
         {/* ─── LEFT/TOP: PROJECT NAME (Stacked above card on Mobile & Tablet <1024px, Left column on Desktop >=1024px) ─── */}
         <div className="absolute left-4 right-4 top-[19.5%] sm:top-[19.5%] lg:right-auto lg:left-6 xl:left-10 2xl:left-16 lg:top-1/2 lg:-translate-y-1/2 z-40 lg:w-[275px] xl:w-[345px] 2xl:w-[420px] h-14 sm:h-16 lg:h-[200px] pointer-events-none flex flex-col justify-center">
-          {SHOWCASE_PROJECTS.map((proj, idx) => (
-            <div
-              key={`title-${proj.id}`}
-              className={`project-title-${idx} absolute inset-0 flex flex-col justify-center items-center lg:items-start text-center lg:text-left will-change-transform`}
-              style={{ opacity: idx === 0 ? 1 : 0, visibility: idx === 0 ? "visible" : "hidden" }}
-            >
-              <div className="overflow-y-clip overflow-x-visible py-0.5 sm:py-1 w-full">
-                <h2 className="reveal-line font-syne text-[clamp(1rem,4.3vw,1.3rem)] sm:text-2xl lg:text-[21px] xl:text-[26px] 2xl:text-[32px] font-bold tracking-tight text-white uppercase leading-[1.12] will-change-transform drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
-                  {proj.name}
-                </h2>
+          {SHOWCASE_PROJECTS.map((proj, idx) => {
+            const parts = proj.name.split(" ");
+            const firstWord = parts[0];
+            const restWords = parts.slice(1).join(" ");
+            return (
+              <div
+                key={`title-${proj.id}`}
+                className={`project-title-${idx} absolute inset-0 flex flex-col justify-center items-center lg:items-start text-center lg:text-left will-change-transform`}
+                style={{ opacity: idx === 0 ? 1 : 0, visibility: idx === 0 ? "visible" : "hidden" }}
+              >
+                <div className="overflow-y-clip overflow-x-visible py-0.5 sm:py-1 w-full">
+                  <h2
+                    className={`reveal-line font-syne text-[clamp(1rem,4.3vw,1.3rem)] sm:text-2xl lg:text-[21px] xl:text-[26px] 2xl:text-[32px] font-bold tracking-tight uppercase leading-[1.12] will-change-transform ${
+                      isLight
+                        ? "text-[#162208]"
+                        : "text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]"
+                    }`}
+                  >
+                    {isLight && restWords ? (
+                      <>
+                        <span className="text-[#65a30d]">{firstWord}</span>{" "}
+                        <span className="text-[#162208]">{restWords}</span>
+                      </>
+                    ) : (
+                      proj.name
+                    )}
+                  </h2>
+                  {isLight && (
+                    <div className="reveal-line mx-auto lg:mx-0 mt-2 sm:mt-2.5 w-14 h-px bg-[#65a30d]/45" />
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* ─── RIGHT/BOTTOM: EDITORIAL DESCRIPTION & CIRCULAR ORBIT BADGE ─── */}
@@ -623,7 +675,13 @@ export function CinematicPortfolioShowcase(): JSX.Element {
             >
               {/* Description Paragraph */}
               <div className="overflow-y-clip overflow-x-visible py-0.5 lg:py-1 max-w-lg lg:max-w-none">
-                <p className="reveal-line text-[11px] sm:text-xs xl:text-[13px] font-normal leading-[1.55] lg:leading-[1.7] text-white/90 will-change-transform drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)] line-clamp-2 lg:line-clamp-none">
+                <p
+                  className={`reveal-line text-[11px] sm:text-xs xl:text-[13px] font-normal leading-[1.55] lg:leading-[1.7] will-change-transform line-clamp-2 lg:line-clamp-none ${
+                    isLight
+                      ? "text-[#263512]"
+                      : "text-white/90 drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]"
+                  }`}
+                >
                   {proj.description}
                 </p>
               </div>
@@ -631,14 +689,25 @@ export function CinematicPortfolioShowcase(): JSX.Element {
               {/* Circular Orbit Number Badge */}
               <div className="overflow-hidden py-0.5 lg:py-1 mt-2 sm:mt-2.5 lg:mt-6">
                 <div className="reveal-line flex items-center justify-center lg:justify-start will-change-transform">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-12 lg:h-12 rounded-full border border-white/45 flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+                  <div
+                    className={`w-8 h-8 sm:w-9 sm:h-9 lg:w-12 lg:h-12 rounded-full border flex items-center justify-center ${
+                      isLight
+                        ? "border-[#65a30d]/55 bg-white/75 shadow-[0_4px_16px_rgba(22,34,8,0.08)]"
+                        : "border-white/45 shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+                    }`}
+                  >
                     <span
-                      className="text-sm sm:text-base lg:text-xl font-light text-white italic tracking-wider select-none pl-0.5"
+                      className={`text-sm sm:text-base lg:text-xl font-light italic tracking-wider select-none pl-0.5 ${
+                        isLight ? "text-[#162208]" : "text-white"
+                      }`}
                       style={{ fontFamily: "var(--font-bodoni-72), 'Bodoni MT', 'Didot', Georgia, serif" }}
                     >
                       0{idx + 1}
                     </span>
                   </div>
+                  {isLight && (
+                    <div className="w-14 sm:w-20 h-[1.5px] bg-gradient-to-r from-[#65a30d] to-transparent ml-3" />
+                  )}
                 </div>
               </div>
             </div>
@@ -651,10 +720,14 @@ export function CinematicPortfolioShowcase(): JSX.Element {
         >
           <div className="max-w-4xl mx-auto">
             <h1
-              className="text-[clamp(1.25rem,5.4vw,2.1rem)] sm:text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white leading-[1.25]"
+              className={`text-[clamp(1.25rem,5.4vw,2.1rem)] sm:text-3xl md:text-5xl lg:text-6xl font-light tracking-tight leading-[1.25] ${
+                isLight ? "text-[#162208]" : "text-white"
+              }`}
               style={{
                 fontFamily: "var(--font-bodoni-72), 'Bodoni MT', 'Didot', Georgia, serif",
-                textShadow: "0 0 35px rgba(255,255,255,0.45), 0 0 70px rgba(255,255,255,0.2)",
+                textShadow: isLight
+                  ? "none"
+                  : "0 0 35px rgba(255,255,255,0.45), 0 0 70px rgba(255,255,255,0.2)",
               }}
             >
               {[

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ThemedFireGif } from "@/components/animations/ThemedFireGif";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -99,6 +100,7 @@ export function CinematicGreenSection() {
     <section
       id="about"
       ref={sectionRef}
+      data-keep-bg="true"
       className="relative w-full min-h-[100dvh] md:min-h-[130vh] lg:min-h-[160vh] flex flex-col justify-center items-center overflow-hidden bg-[#aaca31] select-none"
       style={{
         backgroundColor: "#aaca31",
@@ -107,13 +109,12 @@ export function CinematicGreenSection() {
     >
       {/* ─── GREEN FLAME HANDS ANIMATION LAYERS ─── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
-        {/* Top Hanging Flame Claws (Inverted - Transitions from black into #aaca31 green) */}
+        {/* Top Hanging Flame Claws (Inverted - Transitions from black/white into #aaca31 green) */}
         <div
           ref={topFlameRef}
           className="absolute top-0 left-0 w-full h-[24vh] sm:h-[38vh] md:h-[44vh] overflow-hidden opacity-100 pointer-events-none transform-gpu will-change-transform"
         >
-          <img
-            src="/fire-green.gif"
+          <ThemedFireGif
             alt="Green Flame Top"
             className="w-full h-full object-cover rotate-180 select-none pointer-events-none transform-gpu"
             loading="eager"
@@ -122,15 +123,14 @@ export function CinematicGreenSection() {
           <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-28 bg-gradient-to-t from-[#aaca31] via-[#aaca31]/80 to-transparent pointer-events-none z-10" />
         </div>
 
-        {/* Bottom Rising Flame Hands (Upright - Transitions from #aaca31 green into black below) */}
+        {/* Bottom Rising Flame Hands (Upright - Transitions from #aaca31 green into black/white below) */}
         <div
           ref={bottomFlameRef}
           className="absolute bottom-0 left-0 w-full h-[24vh] sm:h-[38vh] md:h-[44vh] overflow-hidden opacity-100 pointer-events-none transform-gpu will-change-transform"
         >
           {/* Seamless feathering gradient overlay to eliminate any horizontal boundary line */}
           <div className="absolute top-0 left-0 right-0 h-20 sm:h-28 bg-gradient-to-b from-[#aaca31] via-[#aaca31]/80 to-transparent pointer-events-none z-10" />
-          <img
-            src="/fire-green.gif"
+          <ThemedFireGif
             alt="Green Flame Bottom"
             className="w-full h-full object-cover select-none pointer-events-none transform-gpu"
             loading="eager"
@@ -140,7 +140,7 @@ export function CinematicGreenSection() {
 
       {/* ─── FOREGROUND EDITORIAL CONTENT (HIGH CONTRAST ON #aaca31 GREEN) ─── */}
       <div className="relative z-30 w-full flex flex-col justify-center items-center min-h-[100dvh] md:min-h-[130vh] lg:min-h-[160vh] py-12 sm:py-16 px-4 sm:px-12 lg:px-20 pointer-events-none">
-        
+
         {/* Center Floating Editorial Copy (Isolated with generous spacing - Bold high-contrast black typography) */}
         <div
           ref={textRef}

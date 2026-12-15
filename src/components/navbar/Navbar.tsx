@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { X, Plus, ArrowRight } from "lucide-react";
+import { X, Plus, ArrowRight, Sun, Moon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LegalInfoModal, ModalTab } from "@/components/modals/LegalInfoModal";
+import { useTheme } from "@/hooks/useTheme";
 
 interface NavbarProps {
   onStartFree?: () => void;
@@ -28,6 +29,7 @@ interface NavItem {
 }
 
 export function Navbar({ onStartFree, onOpenConsultation }: NavbarProps) {
+  const { theme, toggleTheme } = useTheme();
   const [fullscreenMenuOpen, setFullscreenMenuOpen] = useState(false);
   const [activeSideCategory, setActiveSideCategory] = useState<"resource" | "policies">("resource");
   const [legalModalOpen, setLegalModalOpen] = useState(false);
@@ -119,19 +121,51 @@ export function Navbar({ onStartFree, onOpenConsultation }: NavbarProps) {
           </span>
         </a>
 
-        {/* Top-Right: Fixed Editorial Menu Button ("Just menu is enough") */}
-        <button
-          onClick={() => setFullscreenMenuOpen(true)}
-          className="pointer-events-auto shrink-0 group px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full bg-[#0a0c08]/85 backdrop-blur-xl border border-white/15 hover:border-[#B2D234] text-neutral-200 hover:text-white transition-all duration-300 flex items-center gap-2 sm:gap-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-widest cursor-pointer shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_20px_rgba(178,210,52,0.15)] hover:shadow-[0_0_25px_rgba(178,210,52,0.35)] select-none"
-          aria-label="Open Navigation Menu"
-        >
-          <span className="w-2 h-2 rounded-full bg-[#B2D234] shadow-[0_0_8px_#B2D234] group-hover:scale-125 transition-transform" />
-          <span className="font-bold tracking-wider">MENU</span>
-          <div className="flex flex-col gap-1 w-3.5 ml-0.5">
-            <span className="h-[1.5px] w-full bg-white group-hover:bg-[#B2D234] transition-colors" />
-            <span className="h-[1.5px] w-full bg-white group-hover:bg-[#B2D234] transition-colors" />
-          </div>
-        </button>
+        {/* Top-Right: Theme Toggle + Fixed Editorial Menu Button */}
+        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => toggleTheme(e)}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Light Theme" : "Dark Theme"}
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full backdrop-blur-xl border transition-all duration-300 flex items-center justify-center cursor-pointer ${
+              theme === "light"
+                ? "bg-white/90 border-[#65a30d]/30 text-[#162208] hover:border-[#65a30d] shadow-[0_8px_22px_rgba(22,34,8,0.12)]"
+                : "bg-[#0a0c08]/85 border-white/15 hover:border-[#B2D234] text-neutral-200 hover:text-[#B2D234] shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
+            }`}
+          >
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-[#D8FF38]" />
+            ) : (
+              <Moon className="w-4 h-4 text-[#4d7c0f]" />
+            )}
+          </button>
+
+          <button
+            onClick={() => setFullscreenMenuOpen(true)}
+            className={`shrink-0 group px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full backdrop-blur-xl border transition-all duration-300 flex items-center gap-2 sm:gap-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-widest cursor-pointer select-none ${
+              theme === "light"
+                ? "bg-white/90 border-[#65a30d]/30 text-[#162208] hover:border-[#65a30d] shadow-[0_8px_24px_rgba(22,34,8,0.12)]"
+                : "bg-[#0a0c08]/85 border-white/15 hover:border-[#B2D234] text-neutral-200 hover:text-white shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_20px_rgba(178,210,52,0.15)] hover:shadow-[0_0_25px_rgba(178,210,52,0.35)]"
+            }`}
+            aria-label="Open Navigation Menu"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#B2D234] shadow-[0_0_8px_#B2D234] group-hover:scale-125 transition-transform" />
+            <span className="font-bold tracking-wider">MENU</span>
+            <div className="flex flex-col gap-1 w-3.5 ml-0.5">
+              <span
+                className={`h-[1.5px] w-full group-hover:bg-[#B2D234] transition-colors ${
+                  theme === "light" ? "bg-[#162208]" : "bg-white"
+                }`}
+              />
+              <span
+                className={`h-[1.5px] w-full group-hover:bg-[#B2D234] transition-colors ${
+                  theme === "light" ? "bg-[#162208]" : "bg-white"
+                }`}
+              />
+            </div>
+          </button>
+        </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════

@@ -12,12 +12,15 @@ import { GalleryScene } from "./GalleryScene";
 import { GalleryUI } from "./GalleryUI";
 import { ArtworkInformationPanel } from "./ArtworkInformationPanel";
 import { ManualMoveState } from "./FirstPersonController";
+import { useTheme } from "@/hooks/useTheme";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 export function ImmersiveVirtualGallery() {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const containerRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const exitFadeRef = useRef<HTMLDivElement>(null);
@@ -131,12 +134,47 @@ export function ImmersiveVirtualGallery() {
           }}
         />
 
-        {/* Smooth Tunnel Exit Fade into the Dark Footer */}
+        {/* Full-Viewport 3D Bounty Bytes Logo Stage (Tunnel Exit into Footer) */}
         <div
           ref={exitFadeRef}
-          className="absolute inset-0 pointer-events-none z-40 bg-[#000000]"
+          className={`absolute inset-0 pointer-events-none z-40 flex flex-col items-center justify-center overflow-hidden ${
+            isLight ? "bg-[#f6f9ee]" : "bg-[#000000]"
+          }`}
           style={{ opacity: 0 }}
-        />
+        >
+          {/* Full-screen ambient radial glow & architectural perspective rings */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: isLight
+                ? "radial-gradient(ellipse 75% 75% at 50% 50%, rgba(178, 210, 52, 0.24) 0%, rgba(246, 249, 238, 0.9) 65%, #f6f9ee 100%)"
+                : "radial-gradient(ellipse 75% 75% at 50% 50%, rgba(178, 210, 52, 0.22) 0%, rgba(0, 0, 0, 0.92) 65%, #000000 100%)",
+            }}
+          />
+          <div className="absolute w-[90vmin] h-[90vmin] rounded-full border border-[#B2D234]/20 pointer-events-none" />
+          <div className="absolute w-[64vmin] h-[64vmin] rounded-full border border-[#B2D234]/30 pointer-events-none" />
+          <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[#B2D234]/35 to-transparent pointer-events-none" />
+          <div className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-transparent via-[#B2D234]/25 to-transparent pointer-events-none" />
+
+          <div
+            className="relative z-10 w-full h-full flex items-center justify-center p-6 sm:p-12"
+            style={{
+              perspective: "1100px",
+            }}
+          >
+            <img
+              src="/logo.png"
+              alt="Bounty Bytes Logo"
+              className="w-[88vw] max-w-[960px] max-h-[76vh] h-auto object-contain select-none"
+              style={{
+                transform: "rotateX(10deg) rotateY(-6deg)",
+                filter: isLight
+                  ? "drop-shadow(0 12px 26px rgba(22, 34, 8, 0.32)) drop-shadow(0 0 42px rgba(178, 210, 52, 0.45))"
+                  : "drop-shadow(0 20px 45px rgba(178, 210, 52, 0.45))",
+              }}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
