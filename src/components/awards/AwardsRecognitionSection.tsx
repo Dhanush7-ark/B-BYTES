@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as THREE from "three";
 import { ExternalLink } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -170,6 +171,16 @@ function smoothstep(t: number): number {
 }
 
 export function AwardsRecognitionSection() {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+  const isLightRef = useRef(isLight);
+  isLightRef.current = isLight;
+  const applySceneThemeRef = useRef<((light: boolean) => void) | null>(null);
+
+  useLayoutEffect(() => {
+    applySceneThemeRef.current?.(isLight);
+  }, [isLight]);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -418,7 +429,10 @@ export function AwardsRecognitionSection() {
     const initialSize = getStageSize();
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x020301, 0.016);
+    scene.fog = new THREE.FogExp2(
+      isLightRef.current ? 0xf6f9ee : 0x020301,
+      isLightRef.current ? 0.0001 : 0.016
+    );
 
     const camera = new THREE.PerspectiveCamera(
       52,
@@ -433,6 +447,7 @@ export function AwardsRecognitionSection() {
       canvas,
       antialias: true,
       alpha: true,
+      preserveDrawingBuffer: true,
       powerPreference: "high-performance",
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -516,9 +531,14 @@ export function AwardsRecognitionSection() {
       flatShading: true, // Crucial for crisp, crystalline low-poly facets like the reference image
     });
 
+    const darkGroup = new THREE.Group();
+    const lightGroup = new THREE.Group();
+    scene.add(darkGroup);
+    scene.add(lightGroup);
+
     const floor = new THREE.Mesh(facetedGeo, facetedTileMat);
     floor.position.set(0, 0, 0);
-    scene.add(floor);
+    darkGroup.add(floor);
 
     // ─── B. DUAL-LAYER GLOWING NEON LINE BORDERS TRACING EVERY TRIANGULAR TILE ───
     const wireGeo = new THREE.WireframeGeometry(facetedGeo);
@@ -533,7 +553,7 @@ export function AwardsRecognitionSection() {
     });
     const wireframeMesh1 = new THREE.LineSegments(wireGeo, wireMat1);
     wireframeMesh1.position.set(0, 0.005, 0);
-    scene.add(wireframeMesh1);
+    darkGroup.add(wireframeMesh1);
 
     // Layer 2: Electric Chartreuse (#D8FF38) Precision Core Highlight
     const wireMat2 = new THREE.LineBasicMaterial({
@@ -545,7 +565,7 @@ export function AwardsRecognitionSection() {
     });
     const wireframeMesh2 = new THREE.LineSegments(wireGeo, wireMat2);
     wireframeMesh2.position.set(0, 0.012, 0);
-    scene.add(wireframeMesh2);
+    darkGroup.add(wireframeMesh2);
 
     // ─── C. CIRCULAR BLACK WALL ENCLOSING THE ENTIRE ARENA ───
     // A grand, seamless circular cylindrical wall in pure architectural black encircling all cards
@@ -570,7 +590,7 @@ export function AwardsRecognitionSection() {
 
     const circularWall = new THREE.Mesh(cylinderGeo, circularWallMat);
     circularWall.position.set(0, wallHeight / 2, -1.0);
-    scene.add(circularWall);
+    darkGroup.add(circularWall);
 
     // Dark architectural vertical monolith ribs lining the circular black wall
     const ribGeo = new THREE.BoxGeometry(0.22, wallHeight, 0.35);
@@ -588,7 +608,7 @@ export function AwardsRecognitionSection() {
       const rz = -1.0 + Math.cos(angle) * (wallRadius - 0.16);
       rib.position.set(rx, wallHeight / 2, rz);
       rib.rotation.y = angle;
-      scene.add(rib);
+      darkGroup.add(rib);
     }
 
     // Heavy dark circular baseboard ring where the wall meets the floor
@@ -601,7 +621,7 @@ export function AwardsRecognitionSection() {
     });
     const baseRing = new THREE.Mesh(ringGeo, ringMat);
     baseRing.position.set(0, 0.11, -1.0);
-    scene.add(baseRing);
+    darkGroup.add(baseRing);
 
     // Subtle neon lime circular trace line grounding the circular black wall to the tiles
     const lineRingGeo = new THREE.BufferGeometry();
@@ -621,7 +641,7 @@ export function AwardsRecognitionSection() {
       opacity: 0.55,
     });
     const floorRingLine = new THREE.Line(lineRingGeo, lineRingMat);
-    scene.add(floorRingLine);
+    darkGroup.add(floorRingLine);
 
     // ─── D. ATMOSPHERIC LIGHTING INSIDE THE CIRCULAR ARENA ───
     const ambientLight = new THREE.AmbientLight(0x0a1606, 2.5);
@@ -644,6 +664,11 @@ export function AwardsRecognitionSection() {
     scene.add(wallUplight);
 
     // ─── E. HERO BOUNTY BYTES PEDESTAL SLABS ATTACHED TO GROUND TILES ───
+    const slabMats: THREE.MeshStandardMaterial[] = [];
+    const slabEdgesMats: THREE.LineBasicMaterial[] = [];
+    const clampMats: THREE.MeshStandardMaterial[] = [];
+    const groundRingMats: THREE.MeshBasicMaterial[] = [];
+
     certificates.forEach((cert) => {
       const { worldPos, rotY, rotX } = cert;
 
@@ -655,6 +680,7 @@ export function AwardsRecognitionSection() {
         roughness: 0.35,
         metalness: 0.8,
       });
+      slabMats.push(slabMat);
       const slabMesh = new THREE.Mesh(slabGeo, slabMat);
       slabMesh.position.set(worldPos.x, 0.09, worldPos.z);
       slabMesh.rotation.y = rotY;
@@ -666,8 +692,9 @@ export function AwardsRecognitionSection() {
         transparent: true,
         opacity: 0.95,
       });
+      slabEdgesMats.push(slabEdgesMat);
       slabMesh.add(new THREE.LineSegments(slabEdgesGeo, slabEdgesMat));
-      scene.add(slabMesh);
+      darkGroup.add(slabMesh);
 
       // Twin mounting clamps gripping the card
       const clampGeo = new THREE.BoxGeometry(0.22, 0.75, 0.38);
@@ -678,6 +705,7 @@ export function AwardsRecognitionSection() {
         metalness: 0.9,
         roughness: 0.2,
       });
+      clampMats.push(clampMat);
 
       const leftClamp = new THREE.Mesh(clampGeo, clampMat);
       leftClamp.position.set(-1.45, 0.35, 0);
@@ -688,24 +716,229 @@ export function AwardsRecognitionSection() {
       slabMesh.add(rightClamp);
 
       // Glowing contact ring
-      const ringGeo = new THREE.RingGeometry(1.7, 2.2, 16);
-      ringGeo.rotateX(-Math.PI / 2);
-      const ringMat = new THREE.MeshBasicMaterial({
+      const ringGeo2 = new THREE.RingGeometry(1.7, 2.2, 16);
+      ringGeo2.rotateX(-Math.PI / 2);
+      const groundRingMat = new THREE.MeshBasicMaterial({
         color: 0xb2d234,
         transparent: true,
         opacity: 0.5,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
       });
-      const groundRing = new THREE.Mesh(ringGeo, ringMat);
+      groundRingMats.push(groundRingMat);
+      const groundRing = new THREE.Mesh(ringGeo2, groundRingMat);
       groundRing.position.set(worldPos.x, 0.02, worldPos.z);
-      scene.add(groundRing);
+      darkGroup.add(groundRing);
 
       // Contact spotlight on tile
       const tileSpotLight = new THREE.PointLight(cert.lightColor, 4.2, 7.5);
       tileSpotLight.position.set(worldPos.x, 0.25, worldPos.z);
-      scene.add(tileSpotLight);
+      darkGroup.add(tileSpotLight);
     });
+
+    // ─── E2. LIGHT THEME ARCHITECTURAL GALLERY (GLOSSY WHITE FLOOR, GREEN RIBBONS & CIRCULAR PEDESTALS) ───
+    const lightFloorMat = new THREE.MeshStandardMaterial({
+      color: 0xf7f9f5,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.25,
+      roughness: 0.18,
+      metalness: 0.06,
+    });
+    const lightFloor = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), lightFloorMat);
+    lightFloor.rotation.x = -Math.PI / 2;
+    lightFloor.position.y = 0;
+    lightGroup.add(lightFloor);
+
+    // Smooth white circular backdrop rotunda wall
+    const lightWallMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xf5f8f0,
+      emissiveIntensity: 0.55,
+      roughness: 0.4,
+      side: THREE.BackSide,
+    });
+    const lightWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(24, 24, 24, 64, 1, true),
+      lightWallMat
+    );
+    lightWall.position.set(0, 12, -1.0);
+    lightGroup.add(lightWall);
+
+    // Flowing curved white & glowing green floor ribbon waves
+    const lightWhiteTerraceMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xf8fbf4,
+      emissiveIntensity: 0.32,
+      roughness: 0.14,
+      metalness: 0.05,
+    });
+    const lightGreenGlowMat = new THREE.MeshStandardMaterial({
+      color: 0x84cc16,
+      emissive: 0xb2d234,
+      emissiveIntensity: 1.5,
+      roughness: 0.22,
+    });
+
+    // Sweeping foreground floor curve (left-to-center wave)
+    const floorCurve1 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-18, 0.04, 10),
+      new THREE.Vector3(-7, 0.04, 7.5),
+      new THREE.Vector3(-1.5, 0.04, 4.5),
+      new THREE.Vector3(3.5, 0.04, 9.5),
+      new THREE.Vector3(14, 0.04, 13),
+    ]);
+    const floorGlowTube1 = new THREE.Mesh(
+      new THREE.TubeGeometry(floorCurve1, 72, 0.09, 12, false),
+      lightGreenGlowMat
+    );
+    lightGroup.add(floorGlowTube1);
+
+    // Sweeping mid-ground floor curve (right-to-center wave)
+    const floorCurve2 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(18, 0.04, -2),
+      new THREE.Vector3(8, 0.04, 0.2),
+      new THREE.Vector3(2.2, 0.04, -4.5),
+      new THREE.Vector3(-5, 0.04, -9.5),
+      new THREE.Vector3(-16, 0.04, -6),
+    ]);
+    const floorGlowTube2 = new THREE.Mesh(
+      new THREE.TubeGeometry(floorCurve2, 72, 0.08, 12, false),
+      lightGreenGlowMat
+    );
+    lightGroup.add(floorGlowTube2);
+
+    // Subtle architectural floor seam arcs
+    const seamMat = new THREE.LineBasicMaterial({
+      color: 0x84cc16,
+      transparent: true,
+      opacity: 0.35,
+    });
+    [floorCurve1, floorCurve2].forEach((curve, idx) => {
+      const pts = curve.getPoints(80).map((p) => new THREE.Vector3(p.x * 1.12, 0.02, p.z + (idx === 0 ? -1.8 : 2.2)));
+      const seamGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      lightGroup.add(new THREE.Line(seamGeo, seamMat));
+    });
+
+    // Sweeping white & green architectural ribbons in the background
+    const wallRibbon1 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-22, 2.2, -13),
+      new THREE.Vector3(-9, 5.2, -15),
+      new THREE.Vector3(1, 2.6, -14.5),
+      new THREE.Vector3(10, 8.2, -13.5),
+      new THREE.Vector3(22, 11.5, -11),
+    ]);
+    lightGroup.add(
+      new THREE.Mesh(new THREE.TubeGeometry(wallRibbon1, 80, 0.72, 18, false), lightWhiteTerraceMat)
+    );
+    const wallRibbonGlow1 = new THREE.CatmullRomCurve3(
+      wallRibbon1.getPoints(40).map((p) => new THREE.Vector3(p.x, p.y - 0.58, p.z + 0.18))
+    );
+    lightGroup.add(
+      new THREE.Mesh(new THREE.TubeGeometry(wallRibbonGlow1, 80, 0.24, 14, false), lightGreenGlowMat)
+    );
+
+    const wallRibbon2 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-21, 5.5, -10),
+      new THREE.Vector3(-10, 2.1, -12.5),
+      new THREE.Vector3(4, 4.8, -12.8),
+      new THREE.Vector3(16, 6.2, -11.5),
+      new THREE.Vector3(23, 3.5, -9),
+    ]);
+    lightGroup.add(
+      new THREE.Mesh(new THREE.TubeGeometry(wallRibbon2, 80, 0.52, 16, false), lightWhiteTerraceMat)
+    );
+    const wallRibbonGlow2 = new THREE.CatmullRomCurve3(
+      wallRibbon2.getPoints(40).map((p) => new THREE.Vector3(p.x, p.y - 0.42, p.z + 0.15))
+    );
+    lightGroup.add(
+      new THREE.Mesh(new THREE.TubeGeometry(wallRibbonGlow2, 80, 0.16, 12, false), lightGreenGlowMat)
+    );
+
+    // Tiered circular white pedestals with glowing green rings & frosted glass clamps
+    const frostedClampMat = new THREE.MeshStandardMaterial({
+      color: 0xeaf6dc,
+      emissive: 0x84cc16,
+      emissiveIntensity: 0.18,
+      transparent: true,
+      opacity: 0.6,
+      roughness: 0.15,
+      metalness: 0.1,
+    });
+
+    certificates.forEach((cert) => {
+      const { worldPos, rotY } = cert;
+      const pedGroup = new THREE.Group();
+      pedGroup.position.set(worldPos.x, 0, worldPos.z);
+      pedGroup.rotation.y = rotY;
+
+      // Outer white base disc
+      const baseDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.35, 2.48, 0.16, 48),
+        lightWhiteTerraceMat
+      );
+      baseDisc.position.y = 0.08;
+      pedGroup.add(baseDisc);
+
+      // Glowing neon green ring between tiers
+      const neonRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.12, 0.075, 16, 48),
+        lightGreenGlowMat
+      );
+      neonRing.rotation.x = Math.PI / 2;
+      neonRing.position.y = 0.18;
+      pedGroup.add(neonRing);
+
+      // Upper white disc
+      const topDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.92, 1.98, 0.16, 48),
+        lightWhiteTerraceMat
+      );
+      topDisc.position.y = 0.24;
+      pedGroup.add(topDisc);
+
+      // Frosted translucent glass clamps
+      const glassClampGeo = new THREE.BoxGeometry(0.16, 1.1, 0.3);
+      const lClamp = new THREE.Mesh(glassClampGeo, frostedClampMat);
+      lClamp.position.set(-1.35, 0.72, 0);
+      pedGroup.add(lClamp);
+
+      const rClamp = new THREE.Mesh(glassClampGeo, frostedClampMat);
+      rClamp.position.set(1.35, 0.72, 0);
+      pedGroup.add(rClamp);
+
+      // Soft green floor glow under pedestal
+      const pedLight = new THREE.PointLight(0x84cc16, 2.2, 6.5);
+      pedLight.position.set(0, 0.35, 0);
+      pedGroup.add(pedLight);
+
+      lightGroup.add(pedGroup);
+    });
+
+    const applySceneTheme = (light: boolean) => {
+      darkGroup.visible = !light;
+      lightGroup.visible = light;
+
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.setHex(light ? 0xf6f9ee : 0x020301);
+        scene.fog.density = light ? 0.0001 : 0.016;
+      }
+
+      ambientLight.color.setHex(light ? 0xf2f6ee : 0x0a1606);
+      ambientLight.intensity = light ? 1.55 : 2.5;
+      greenKeyLight.color.setHex(light ? 0xffffff : 0xb2d234);
+      greenKeyLight.intensity = light ? 4.2 : 9.0;
+      brightRimLight.color.setHex(light ? 0xeaf5dc : 0xd8ff38);
+      brightRimLight.intensity = light ? 3.5 : 8.0;
+      floorGlazeLight.color.setHex(light ? 0xffffff : 0xc5eb2a);
+      floorGlazeLight.intensity = light ? 3.0 : 6.5;
+      wallUplight.color.setHex(light ? 0xffffff : 0x9fc820);
+      wallUplight.intensity = light ? 3.5 : 6.0;
+
+      renderer.render(scene, camera);
+    };
+
+    applySceneThemeRef.current = applySceneTheme;
+    applySceneTheme(isLightRef.current);
 
     threeRef.current = {
       camera,
@@ -800,8 +1033,12 @@ export function AwardsRecognitionSection() {
         const scale = Math.min(maxScale, Math.max(0.2, baseScale * responsiveScaleFactor));
 
         const isClose = dist < 2.9;
-        const opacity = isClose ? 1.0 : Math.max(0.4, Math.min(0.85, 3.4 / dist));
-        const blur = isClose ? 0 : Math.max(0, Math.min(3.5, (dist - 2.8) * 0.7));
+        const opacity = isLightRef.current || isClose
+          ? 1.0
+          : Math.max(0.4, Math.min(0.85, 3.4 / dist));
+        const blur = isLightRef.current || isClose
+          ? 0
+          : Math.max(0, Math.min(3.5, (dist - 2.8) * 0.7));
         const zIndex = Math.round(100 - dist * 4);
 
         domEl.style.display = "flex";
@@ -960,10 +1197,12 @@ export function AwardsRecognitionSection() {
     <>
       <div className="text-center select-none leading-none max-w-[92vw] lg:max-w-5xl">
         <span
-          className="block text-[clamp(2rem,8vw,3.4rem)] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[6.5rem] text-[#B2D234] leading-none"
+          className={`block text-[clamp(2rem,8vw,3.4rem)] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[6.5rem] leading-none ${
+            isLight ? "text-[#4d7c0f]" : "text-[#B2D234]"
+          }`}
           style={{
             fontFamily: "'Ruthie', var(--font-bodoni-72), cursive",
-            textShadow: "0 0 50px rgba(178, 210, 52, 0.65)",
+            textShadow: isLight ? "none" : "0 0 50px rgba(178, 210, 52, 0.65)",
           }}
         >
           Have a wide range of
@@ -985,27 +1224,32 @@ export function AwardsRecognitionSection() {
     <section
       ref={containerRef}
       id="recognitions"
-      className="relative w-full h-[470vh] bg-[#000000] text-neutral-100 select-none"
+      className={`relative w-full h-[470vh] select-none ${
+        isLight ? "bg-[#f6f9ee] text-[#162208]" : "bg-[#000000] text-neutral-100"
+      }`}
     >
       {/* ═══════════════════════════════════════════════════════════════════
           GSAP PINNED STAGE (100VH VIEWPORT LOCKED DURING 3D TRAVEL)
       ═══════════════════════════════════════════════════════════════════ */}
       <div
         ref={stageRef}
-        className="w-full h-[100dvh] overflow-hidden flex flex-col justify-end items-center bg-[#000000] relative"
+        className={`w-full h-[100dvh] overflow-hidden flex flex-col justify-end items-center relative ${
+          isLight ? "bg-[#f6f9ee]" : "bg-[#000000]"
+        }`}
       >
-        {/* ─── LAYER A: THREE.JS LIVE 3D TILES, CIRCULAR BLACK WALL & CAMERA ─── */}
+        {/* ─── LAYER A: THREE.JS LIVE 3D TILES, CIRCULAR WALL & CAMERA ─── */}
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
           <div
             className="absolute inset-0 w-full h-full pointer-events-none"
             style={{
-              background:
-                "radial-gradient(ellipse 95% 75% at 50% 60%, rgba(178, 210, 52, 0.16) 0%, rgba(10, 16, 8, 0.7) 45%, #000000 100%)",
+              background: isLight
+                ? "#f6f9ee"
+                : "radial-gradient(ellipse 95% 75% at 50% 60%, rgba(178, 210, 52, 0.16) 0%, rgba(10, 16, 8, 0.7) 45%, #000000 100%)",
             }}
           />
           <canvas
             ref={canvasRef}
-            className="w-full h-full block"
+            className="relative z-10 w-full h-full block"
             style={{ width: "100%", height: "100%" }}
           />
         </div>
@@ -1014,6 +1258,35 @@ export function AwardsRecognitionSection() {
         <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
           {certificates.map((cert, index) => {
             const isCurrentFocus = index === activeCardIndex;
+            const lightThemes = [
+              {
+                bg: "radial-gradient(circle at 88% 92%, rgba(132, 204, 22, 0.34) 0%, rgba(178, 210, 52, 0.14) 28%, #ffffff 58%)",
+                text: "#162208",
+                recipient: "#65a30d",
+                border: isCurrentFocus ? "#65a30d" : "rgba(101, 163, 13, 0.28)",
+              },
+              {
+                bg: "linear-gradient(145deg, #091106 0%, #101f09 55%, #234710 100%)",
+                text: "#ffffff",
+                recipient: "#B2D234",
+                border: isCurrentFocus ? "#B2D234" : "rgba(178, 210, 52, 0.35)",
+              },
+              {
+                bg: "radial-gradient(circle at 88% 35%, rgba(132, 204, 22, 0.28) 0%, rgba(178, 210, 52, 0.10) 32%, #ffffff 62%)",
+                text: "#162208",
+                recipient: "#65a30d",
+                border: isCurrentFocus ? "#65a30d" : "rgba(101, 163, 13, 0.28)",
+              },
+              {
+                bg: "linear-gradient(145deg, #173d06 0%, #2f6e0c 55%, #55a316 100%)",
+                text: "#ffffff",
+                recipient: "#d9f99d",
+                border: isCurrentFocus ? "#B2D234" : "rgba(178, 210, 52, 0.45)",
+              },
+            ];
+            const lt = lightThemes[index] ?? lightThemes[0];
+            const cardTextColor = isLight ? lt.text : cert.textColor;
+
             return (
               <div
                 key={cert.id}
@@ -1021,20 +1294,34 @@ export function AwardsRecognitionSection() {
                   cardElementsRef.current[index] = el;
                 }}
                 onClick={() => scrollToCard(index)}
-                className={`award-3d-card-item absolute left-0 top-0 will-change-transform select-none cursor-pointer pointer-events-auto w-[86vw] max-w-[350px] sm:w-[400px] sm:max-w-none md:w-[480px] lg:w-[540px] h-[420px] sm:h-[520px] md:h-[620px] lg:h-[700px] rounded-2xl p-5 pr-8 sm:p-8 sm:pr-10 md:p-10 md:pr-11 lg:p-12 flex flex-col justify-between shadow-[0_35px_100px_rgba(0,0,0,0.96)] border transform-gpu origin-center ${
-                  isCurrentFocus
+                className={`award-3d-card-item absolute left-0 top-0 will-change-transform select-none cursor-pointer pointer-events-auto w-[86vw] max-w-[350px] sm:w-[400px] sm:max-w-none md:w-[480px] lg:w-[540px] h-[420px] sm:h-[520px] md:h-[620px] lg:h-[700px] rounded-2xl p-5 pr-8 sm:p-8 sm:pr-10 md:p-10 md:pr-11 lg:p-12 flex flex-col justify-between border transform-gpu origin-center ${
+                  isLight
+                    ? isCurrentFocus
+                      ? "ring-2 ring-[#65a30d] shadow-[0_24px_65px_rgba(22,34,8,0.18),0_0_40px_rgba(132,204,22,0.28)]"
+                      : "shadow-[0_20px_55px_rgba(22,34,8,0.14)] hover:ring-1 hover:ring-[#65a30d]/70"
+                    : isCurrentFocus
                     ? "ring-2 ring-[#B2D234] shadow-[0_0_70px_rgba(178,210,52,0.52)]"
-                    : "hover:ring-1 hover:ring-[#B2D234]/70"
+                    : "shadow-[0_35px_100px_rgba(0,0,0,0.96)] hover:ring-1 hover:ring-[#B2D234]/70"
                 }`}
                 style={{
-                  backgroundColor: cert.bgColor,
-                  color: cert.textColor,
-                  borderColor: isCurrentFocus ? "#B2D234" : "rgba(255,255,255,0.16)",
+                  background: isLight ? lt.bg : cert.bgColor,
+                  color: cardTextColor,
+                  borderColor: isLight
+                    ? lt.border
+                    : isCurrentFocus
+                    ? "#B2D234"
+                    : "rgba(255,255,255,0.16)",
                   transition: "opacity 0.25s ease, filter 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
                 }}
               >
                 {/* 3D Location Pill Header */}
-                <div className="absolute -top-3.5 left-5 sm:left-8 px-3 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-[#080d04] border border-[#B2D234]/70 text-[#B2D234] font-mono text-[8px] sm:text-[10px] tracking-widest uppercase shadow-[0_0_16px_rgba(178,210,52,0.45)]">
+                <div
+                  className={`absolute -top-3.5 left-5 sm:left-8 px-3 sm:px-3.5 py-0.5 sm:py-1 rounded-full border font-mono text-[8px] sm:text-[10px] tracking-widest uppercase ${
+                    isLight
+                      ? "bg-white/95 border-[#65a30d]/60 text-[#3f6212] shadow-[0_6px_18px_rgba(22,34,8,0.12)]"
+                      : "bg-[#080d04] border-[#B2D234]/70 text-[#B2D234] shadow-[0_0_16px_rgba(178,210,52,0.45)]"
+                  }`}
+                >
                   {cert.sectorLabel}
                 </div>
 
@@ -1047,8 +1334,8 @@ export function AwardsRecognitionSection() {
                     <span
                       className="text-[9px] sm:text-xs font-mono tracking-wider sm:tracking-widest uppercase px-2 sm:px-3 py-1 sm:py-1.5 rounded whitespace-nowrap"
                       style={{
-                        backgroundColor: `${cert.textColor}18`,
-                        color: cert.textColor,
+                        backgroundColor: `${cardTextColor}18`,
+                        color: cardTextColor,
                       }}
                     >
                       {cert.tag}
@@ -1063,7 +1350,10 @@ export function AwardsRecognitionSection() {
                     {cert.date}
                   </div>
 
-                  <div className="font-syne font-black text-lg sm:text-2xl md:text-3xl lg:text-4xl tracking-tight uppercase">
+                  <div
+                    className="font-syne font-black text-lg sm:text-2xl md:text-3xl lg:text-4xl tracking-tight uppercase"
+                    style={{ color: isLight ? lt.recipient : cardTextColor }}
+                  >
                     {cert.recipient}
                   </div>
 
@@ -1081,7 +1371,7 @@ export function AwardsRecognitionSection() {
                   {/* Signature Line & Stamps */}
                   <div
                     className="pt-2.5 sm:pt-4 border-t flex flex-wrap items-center justify-between gap-2"
-                    style={{ borderColor: `${cert.textColor}25` }}
+                    style={{ borderColor: `${cardTextColor}25` }}
                   >
                     <div className="flex flex-col">
                       <span
@@ -1157,7 +1447,9 @@ export function AwardsRecognitionSection() {
           {/* LEFT SPLIT PANEL */}
           <div
             ref={leftDoorRef}
-            className="absolute top-0 left-0 w-1/2 h-full bg-[#000000] overflow-hidden border-r border-[#B2D234]/30 transform-gpu"
+            className={`absolute top-0 left-0 w-1/2 h-full overflow-hidden border-r transform-gpu ${
+              isLight ? "bg-[#f6f9ee] border-[#65a30d]/30" : "bg-[#000000] border-[#B2D234]/30"
+            }`}
             style={{ transformOrigin: "left center" }}
           >
             <div className="absolute top-0 left-0 w-[200%] h-full flex flex-col items-center justify-center px-4 pb-12 sm:pb-8">
@@ -1168,7 +1460,9 @@ export function AwardsRecognitionSection() {
           {/* RIGHT SPLIT PANEL */}
           <div
             ref={rightDoorRef}
-            className="absolute top-0 right-0 w-1/2 h-full bg-[#000000] overflow-hidden border-l border-[#B2D234]/30 transform-gpu"
+            className={`absolute top-0 right-0 w-1/2 h-full overflow-hidden border-l transform-gpu ${
+              isLight ? "bg-[#f6f9ee] border-[#65a30d]/30" : "bg-[#000000] border-[#B2D234]/30"
+            }`}
             style={{ transformOrigin: "right center" }}
           >
             <div className="absolute top-0 right-0 w-[200%] h-full flex flex-col items-center justify-center px-4 pb-12 sm:pb-8">

@@ -39,7 +39,14 @@
   }
 
   /* All Headings using Syne Font */
-  h1, h2, h3, h4, h5, h6, .font-heading, .font-syne {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-heading,
+  .font-syne {
     font-family: var(--font-syne), 'Syne', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     letter-spacing: -0.025em;
   }
@@ -59,7 +66,8 @@
   font-style: italic;
 }
 
-.font-calligraphy, .font-ruthie {
+.font-calligraphy,
+.font-ruthie {
   font-family: 'Ruthie', var(--font-bodoni-72), cursive;
 }
 
@@ -98,13 +106,16 @@
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .btn-primary-neon:hover {
   box-shadow: 0 0 28px rgba(178, 210, 52, 0.5), 0 0 60px rgba(178, 210, 52, 0.2);
   transform: scale(1.02);
 }
+
 .btn-primary-neon:active {
   transform: scale(0.98);
 }
+
 .btn-primary-neon::after {
   content: '';
   position: absolute;
@@ -112,16 +123,15 @@
   left: -60%;
   width: 220%;
   height: 220%;
-  background: linear-gradient(
-    60deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.35) 50%,
-    transparent 65%
-  );
+  background: linear-gradient(60deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.35) 50%,
+      transparent 65%);
   transform: translateX(-160%) skewX(-20deg);
   transition: transform 0.65s ease;
   pointer-events: none;
 }
+
 .btn-primary-neon:hover::after {
   transform: translateX(160%) skewX(-20deg);
 }
@@ -132,11 +142,13 @@
   overflow: hidden;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .btn-secondary-glow:hover {
   border-color: rgba(178, 210, 52, 0.4);
   box-shadow: 0 0 20px rgba(178, 210, 52, 0.12);
   transform: scale(1.01);
 }
+
 .btn-secondary-glow:active {
   transform: scale(0.99);
 }
@@ -145,9 +157,10 @@
 .card-futuristic-interactive {
   position: relative;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              box-shadow 0.35s ease;
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
 }
+
 .card-futuristic-interactive:hover {
   transform: translateY(-5px);
   border-color: rgba(178, 210, 52, 0.45);
@@ -159,6 +172,7 @@
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -181,12 +195,15 @@
     transform: translateY(-120%);
     opacity: 0;
   }
+
   12% {
     opacity: 1;
   }
+
   88% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(calc(100vh + 120%));
     opacity: 0;
@@ -195,10 +212,13 @@
 
 /* ─── Subtle Vertical Green Light Pillar Ambient Glow ─── */
 @keyframes verticalPillarPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.45;
     transform: scaleX(1);
   }
+
   50% {
     opacity: 0.8;
     transform: scaleX(1.3);
@@ -211,12 +231,15 @@
     transform: translateX(-120%);
     opacity: 0;
   }
+
   12% {
     opacity: 1;
   }
+
   88% {
     opacity: 1;
   }
+
   100% {
     transform: translateX(calc(100vw + 120%));
     opacity: 0;
@@ -228,12 +251,15 @@
     transform: translateX(-120%);
     opacity: 0;
   }
+
   15% {
     opacity: 0.7;
   }
+
   85% {
     opacity: 0.7;
   }
+
   100% {
     transform: translateX(calc(100vw + 120%));
     opacity: 0;
@@ -246,9 +272,11 @@
     stroke-dashoffset: 1200;
     opacity: 0.2;
   }
+
   50% {
     opacity: 0.9;
   }
+
   100% {
     stroke-dashoffset: 0;
     opacity: 0.2;
@@ -260,6 +288,7 @@
   0% {
     stroke-dashoffset: 2400;
   }
+
   100% {
     stroke-dashoffset: 0;
   }
@@ -269,6 +298,7 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -279,10 +309,13 @@
 }
 
 @keyframes pulseGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.3;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.65;
     transform: scale(1.05);
@@ -290,9 +323,12 @@
 }
 
 @keyframes floatSlow {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-8px);
   }
@@ -303,12 +339,15 @@
     offset-distance: 0%;
     opacity: 0;
   }
+
   15% {
     opacity: 1;
   }
+
   85% {
     opacity: 1;
   }
+
   100% {
     offset-distance: 100%;
     opacity: 0;
@@ -321,10 +360,12 @@
     transform: translateY(0px) translateX(0px);
     opacity: 0.2;
   }
+
   50% {
     transform: translateY(-25px) translateX(8px);
     opacity: 0.75;
   }
+
   100% {
     transform: translateY(-50px) translateX(-5px);
     opacity: 0.2;
@@ -336,10 +377,12 @@
     transform: translate(0px, 0px);
     opacity: 0.15;
   }
+
   50% {
     transform: translate(25px, -35px);
     opacity: 0.7;
   }
+
   100% {
     transform: translate(40px, -70px);
     opacity: 0.15;
@@ -351,10 +394,12 @@
     transform: translate(0px, 0px);
     opacity: 0.2;
   }
+
   50% {
     transform: translate(-30px, 35px);
     opacity: 0.65;
   }
+
   100% {
     transform: translate(-50px, 70px);
     opacity: 0.2;
@@ -366,10 +411,12 @@
     transform: translate(0px, 0px);
     opacity: 0.25;
   }
+
   50% {
     transform: translate(-20px, -30px);
     opacity: 0.8;
   }
+
   100% {
     transform: translate(-35px, -60px);
     opacity: 0.25;
@@ -381,14 +428,17 @@
     transform: translate(0px, 0px);
     opacity: 0.3;
   }
+
   33% {
     transform: translate(15px, -20px);
     opacity: 0.7;
   }
+
   66% {
     transform: translate(-15px, -35px);
     opacity: 0.6;
   }
+
   100% {
     transform: translate(0px, 0px);
     opacity: 0.3;
@@ -406,7 +456,7 @@
 /* Subtle Grid Background Pattern */
 .bg-grid-pattern {
   background-size: 40px 40px;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
 }
@@ -435,12 +485,15 @@
     top: -10%;
     opacity: 0;
   }
+
   15% {
     opacity: 1;
   }
+
   85% {
     opacity: 1;
   }
+
   100% {
     top: 110%;
     opacity: 0;
@@ -448,12 +501,147 @@
 }
 
 @keyframes breatheGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.7;
     transform: scale(0.98);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.02);
   }
+}
+
+/* ─── Light Theme Overrides (html.light) ─────────────────────────────────── */
+html.light {
+  color-scheme: light;
+  background-color: #f6f9ee;
+}
+
+html.light body {
+  background-color: #f6f9ee;
+  color: #162208;
+}
+
+html.light footer {
+  background-color: #f3f7ea !important;
+  color: #162208 !important;
+  border-color: rgba(110, 145, 24, 0.25) !important;
+}
+
+html.light footer p,
+html.light footer a,
+html.light footer span {
+  color: #26390d;
+}
+
+html.light footer h4 {
+  color: #121c06;
+}
+
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(110, 145, 24, 0.25);
+}
+
+html.light .glass-panel-elevated {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(110, 145, 24, 0.3);
+  box-shadow: 0 20px 50px rgba(20, 34, 8, 0.12);
+}
+
+/* Global Light Theme section, card, text & border overrides */
+html.light main,
+html.light section:not([data-keep-bg="true"]),
+html.light [class*="bg-[#000000]"],
+html.light [class*="bg-[#050505]"],
+html.light .bg-black {
+  background-color: #f6f9ee !important;
+  color: #162208 !important;
+}
+
+html.light [class*="bg-[#060"],
+html.light [class*="bg-[#070"],
+html.light [class*="bg-[#0a0"],
+html.light [class*="bg-[#0b0"],
+html.light [class*="bg-[#0d1"],
+html.light [class*="bg-[#111"],
+html.light [class*="bg-[#121"],
+html.light [class*="bg-[#141"],
+html.light [class*="bg-black/"],
+html.light [class*="bg-neutral-9"],
+html.light [class*="bg-zinc-9"] {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  color: #162208 !important;
+}
+
+html.light .text-white,
+html.light [class*="text-white/"],
+html.light .text-neutral-100,
+html.light .text-neutral-200,
+html.light .text-zinc-100,
+html.light .text-zinc-200,
+html.light .text-gray-100,
+html.light .text-gray-200 {
+  color: #162208 !important;
+}
+
+html.light .text-neutral-300,
+html.light .text-zinc-300,
+html.light .text-gray-300 {
+  color: #2f4017 !important;
+}
+
+html.light .text-neutral-400,
+html.light .text-neutral-500,
+html.light .text-zinc-400,
+html.light .text-zinc-500,
+html.light .text-gray-400,
+html.light .text-gray-500 {
+  color: #4f6330 !important;
+}
+
+html.light [class*="border-white/"],
+html.light [class*="border-neutral-8"],
+html.light [class*="border-zinc-8"] {
+  border-color: rgba(22, 34, 8, 0.14) !important;
+}
+
+html.light [class*="bg-white/5"],
+html.light [class*="bg-white/10"] {
+  background-color: rgba(22, 34, 8, 0.06) !important;
+}
+
+/* Spider-Man 3 Symbiote Diagonal Edge Reveal (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  will-change: clip-path;
+}
+
+/* Disable mid-snapshot CSS color transitions during View Transition capture */
+html.venom-vt-capturing,
+html.venom-vt-capturing * {
+  transition-duration: 0s !important;
+}
+
+::view-transition-group(venom-edge-fragments) {
+  z-index: 10;
+  pointer-events: none;
+}
+
+::view-transition-old(venom-edge-fragments),
+::view-transition-new(venom-edge-fragments) {
+  animation: none;
 }

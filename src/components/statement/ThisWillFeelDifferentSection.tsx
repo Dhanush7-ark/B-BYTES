@@ -5,6 +5,7 @@ import { Phone, Sparkles } from "lucide-react";
 import { motion, useInView, useMotionValue, useSpring, useTransform, type Variants } from "framer-motion";
 import Image from "next/image";
 import { Footer } from "@/components/layout/Footer";
+import { ThemedFireGif } from "@/components/animations/ThemedFireGif";
 
 interface ThisWillFeelDifferentSectionProps {
   onBookConsultation?: () => void;
@@ -157,8 +158,7 @@ export function ThisWillFeelDifferentSection({
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         {/* Top Flame Layer (Inverted, reaching down over the statement) */}
         <div className="absolute top-0 left-0 w-full h-[30vh] sm:h-[38vh] md:h-[42vh] overflow-hidden opacity-90">
-          <img
-            src="/fire-green.gif"
+          <ThemedFireGif
             alt="Green Flame Atmosphere"
             className="w-full h-full object-cover rotate-180 select-none pointer-events-none"
             style={{
@@ -170,8 +170,7 @@ export function ThisWillFeelDifferentSection({
 
         {/* Bottom Flame Layer (Rising from the bottom directly behind the Footer) */}
         <div className="absolute bottom-0 left-0 w-full h-[40vh] sm:h-[50vh] md:h-[62vh] overflow-hidden opacity-95">
-          <img
-            src="/fire-green.gif"
+          <ThemedFireGif
             alt="Green Flame Hands"
             className="w-full h-full object-cover select-none pointer-events-none"
             style={{

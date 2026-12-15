@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
+import { ThemeProvider } from "@/hooks/useTheme";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -61,8 +62,8 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#050505] font-sans text-neutral-100 antialiased selection:bg-[#B2D234] selection:text-black">
-        {children}
+      <body className="min-h-screen bg-[#050505] font-sans text-neutral-100 antialiased selection:bg-[#B2D234] selection:text-black transition-colors duration-300">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

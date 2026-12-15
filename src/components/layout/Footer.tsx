@@ -1,6 +1,11 @@
 "use client";
 
+import { useTheme } from "@/hooks/useTheme";
+import { ThemedFireGif } from "@/components/animations/ThemedFireGif";
+
 export function Footer() {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const productLinks = [
     { label: "Visual Canvas", href: "#workflow" },
     { label: "Integrations (240+)", href: "#product" },
@@ -38,9 +43,12 @@ export function Footer() {
       {/* ─── 1. GREEN FLAME ANIMATION (RISING DRAMATICALLY UP AT BASE OF FOOTER) ─── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute bottom-0 left-0 w-full h-[45vh] min-h-[280px] sm:h-[65vh] sm:min-h-[420px] overflow-hidden opacity-75 transform-gpu">
-          <div className="absolute top-0 left-0 right-0 h-28 sm:h-40 bg-gradient-to-b from-[#050505] to-transparent pointer-events-none z-10" />
-          <img
-            src="/fire-green.gif"
+          <div
+            className={`absolute top-0 left-0 right-0 h-28 sm:h-40 bg-gradient-to-b to-transparent pointer-events-none z-10 ${
+              isLight ? "from-[#f3f7ea]" : "from-[#050505]"
+            }`}
+          />
+          <ThemedFireGif
             alt="Green Flame Atmosphere"
             className="w-full h-full object-cover select-none pointer-events-none transform-gpu"
             loading="lazy"
@@ -49,7 +57,13 @@ export function Footer() {
       </div>
 
       {/* ─── 2. CONTRAST PROTECTION SHIELD (ENSURES 100% TEXT LEGIBILITY OVER FLAME) ─── */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#050505]/95 via-[#050505]/80 to-[#050505]/85 z-[1]" />
+      <div
+        className={`absolute inset-0 pointer-events-none bg-gradient-to-b z-[1] ${
+          isLight
+            ? "from-[#f3f7ea]/95 via-[#f3f7ea]/80 to-[#f3f7ea]/85"
+            : "from-[#050505]/95 via-[#050505]/80 to-[#050505]/85"
+        }`}
+      />
 
       {/* ─── 3. GLOWING BOUNTY GREEN DIVIDER LINE AT TOP ─── */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#B2D234]/60 to-transparent shadow-[0_0_20px_#B2D234] z-10" />
